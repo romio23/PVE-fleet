@@ -1899,3 +1899,11 @@ Naar boven: Back-uptaken laatste 24 u|||Move up: Backup tasks last 24 h
 Naar beneden: Back-uptaken laatste 24 u|||Move down: Backup tasks last 24 h
 Naar boven: Recente taken|||Move up: Recent tasks
 Naar beneden: Recente taken|||Move down: Recent tasks
+Openstaande updates melden|||Report open updates
+Stuur overzicht van openstaande updates|||Send overview of open updates
+Geen enkel kanaal staat op Aan, dus er worden geen meldingen verstuurd. De testknop werkt ook als een kanaal uitstaat. Zet bij een kanaal Aan aan en sla de wijzigingen op.|||No channel is switched On, so no notifications are sent. The test button also works when a channel is off. Switch a channel On and save the changes.
+Je krijgt alleen een melding als er iets nieuws bij komt. Wat al openstond toen je meldingen aanzette, hoor je dus niet meer. Met deze knop stuur je nu één bericht met alles wat openstaat, naar de kanalen die aan staan. Zo zie je ook meteen of het goed werkt.|||You only get a notification when something new comes in. What was already open when you switched notifications on is not reported again. This button sends one message now with everything that is open, to the channels that are on. That also shows right away whether it works.
+Geen enkel kanaal staat op Aan. Zet bij een kanaal Aan aan en sla de wijzigingen op.|||No channel is switched On. Switch a channel On and save the changes.
+De melding 'Nieuwe updates' staat uit. Zet hem aan en sla de wijzigingen op.|||The notification 'New updates' is off. Switch it on and save the changes.
+Er staan geen updates open.|||No updates are open.
+Verstuurd, maar let op: dit kanaal staat niet op Aan. Echte meldingen komen pas aan als je Aan aanvinkt en de wijzigingen opslaat.|||Sent, but note: this channel is not switched On. Real notifications only arrive once you tick On and save the changes.

@@ -50,7 +50,7 @@ MAX_LIST = 8
 T = {
     "nl": {
         "test_title": "PVE Fleet: testmelding", "test_msg": "Dit is een testmelding. Als je dit leest, werkt deze verbinding.",
-        "upd_title": "PVE Fleet: nieuwe updates", "upd_sec": "{n} security",
+        "upd_title": "PVE Fleet: nieuwe updates", "open_title": "PVE Fleet: openstaande updates", "upd_sec": "{n} security",
         "more": "en {n} meer", "node": "node", "ct": "CT", "app": "app-update",
         "reboot_title": "PVE Fleet: herstart nodig", "reboot_msg": "{names}: herstarten voor een nieuwe kernel of bibliotheken.",
         "roll_done": "Rolling update klaar", "roll_done_msg": "{server}: alle nodes zijn bijgewerkt.",
@@ -62,7 +62,7 @@ T = {
     },
     "en": {
         "test_title": "PVE Fleet: test notification", "test_msg": "This is a test notification. If you can read this, this connection works.",
-        "upd_title": "PVE Fleet: new updates", "upd_sec": "{n} security",
+        "upd_title": "PVE Fleet: new updates", "open_title": "PVE Fleet: open updates", "upd_sec": "{n} security",
         "more": "and {n} more", "node": "node", "ct": "CT", "app": "app update",
         "reboot_title": "PVE Fleet: restart needed", "reboot_msg": "{names}: restart for a new kernel or libraries.",
         "roll_done": "Rolling update finished", "roll_done_msg": "{server}: all nodes are updated.",
@@ -407,7 +407,7 @@ class Notifier:
                 cnt = int(u.get("count") or 0)
                 if cnt > 0:
                     upd[k] = {"label": "{} {}".format(self.t("node"), n["name"]), "count": cnt,
-                              "security": int(u.get("security") or 0), "app": False}
+                              "security": int(u.get("security") or 0), "app": False, "latest": ""}
                 else:
                     zu.add(k)
                 rk = "reboot:{}:{}".format(srv, n["name"])
@@ -425,10 +425,39 @@ class Notifier:
                 cnt = int(s.get("count") or 0)
                 if cnt > 0 or s.get("app_update"):
                     upd[k] = {"label": "{} {}{}".format(self.t("ct"), x["vmid"], " " + x["name"] if x.get("name") else ""),
-                              "count": cnt, "security": int(s.get("security") or 0), "app": bool(s.get("app_update"))}
+                              "count": cnt, "security": int(s.get("security") or 0), "app": bool(s.get("app_update")),
+                              "latest": str(s.get("app_latest") or "") if s.get("app_update") else ""}
                 else:
                     zu.add(k)
         return upd, reb, zu, zr
+
+    def _updates_text(self, items):
+        parts = []
+        for v in items[:MAX_LIST]:
+            bit = str(v["count"]) if v["count"] else self.t("app") + (" " + v["latest"] if v.get("latest") else "")
+            if v["security"]:
+                bit += ", " + self.t("upd_sec", n=v["security"])
+            parts.append("{} ({})".format(v["label"], bit))
+        if len(items) > MAX_LIST:
+            parts.append(self.t("more", n=len(items) - MAX_LIST))
+        return "; ".join(parts)
+
+    def summary_now(self, groups):
+        """Meld alles wat nu openstaat, ook als het al eerder is gezien. Zegt eerlijk waarom er niets wordt gestuurd."""
+        with self.lock:
+            chans = [ch for ch in CHANNELS if self.cfg["channels"][ch]["enabled"]]
+            on = bool(self.cfg["events"].get("updates"))
+        if not chans:
+            return {"ok": False, "error": "Geen enkel kanaal staat op Aan. Zet bij een kanaal Aan aan en sla de wijzigingen op."}
+        if not on:
+            return {"ok": False, "error": "De melding 'Nieuwe updates' staat uit. Zet hem aan en sla de wijzigingen op."}
+        upd = self._collect(groups)[0]
+        if not upd:
+            return {"ok": True, "sent": False, "count": 0}
+        items = sorted(upd.values(), key=lambda v: v["label"])
+        sec = sum(v["security"] for v in items)
+        self.send("updates", self.t("open_title"), self._updates_text(items), "warn" if sec else "info")
+        return {"ok": True, "sent": True, "count": len(items), "channels": chans}
 
     def _observe_updates(self, groups, first):
         try:
@@ -446,10 +475,13 @@ class Notifier:
             fresh, fresh_sec, fresh_r = [], 0, []
             for k, v in upd.items():
                 o = old.get("updates", {}).get(k)
-                if o is None or v["count"] > o.get("count", 0) or v["security"] > o.get("security", 0) or (v["app"] and not o.get("app")):
+                # een nieuwe versie van de app telt ook als nieuw. Oudere bewaarde gegevens kennen de versie nog niet:
+                # dan wordt hij alleen onthouden, zodat een bekende update niet opnieuw wordt gemeld.
+                new_ver = bool(v["app"] and o and o.get("app") and "app_latest" in o and v["latest"] and v["latest"] != o["app_latest"])
+                if o is None or v["count"] > o.get("count", 0) or v["security"] > o.get("security", 0) or (v["app"] and not o.get("app")) or new_ver:
                     fresh.append(v)
                     fresh_sec += max(0, v["security"] - (o or {}).get("security", 0))
-                new_u[k] = {"count": v["count"], "security": v["security"], "app": v["app"]}
+                new_u[k] = {"count": v["count"], "security": v["security"], "app": v["app"], "app_latest": v["latest"]}
             for k, name in reb.items():
                 if k not in old.get("reboot", {}):
                     fresh_r.append(name)
@@ -461,15 +493,7 @@ class Notifier:
         if quiet:
             return
         if fresh:
-            parts = []
-            for v in fresh[:MAX_LIST]:
-                bit = str(v["count"]) if v["count"] else self.t("app")
-                if v["security"]:
-                    bit += ", " + self.t("upd_sec", n=v["security"])
-                parts.append("{} ({})".format(v["label"], bit))
-            if len(fresh) > MAX_LIST:
-                parts.append(self.t("more", n=len(fresh) - MAX_LIST))
-            self.send("updates", self.t("upd_title"), "; ".join(parts), "warn" if fresh_sec else "info")
+            self.send("updates", self.t("upd_title"), self._updates_text(fresh), "warn" if fresh_sec else "info")
         if fresh_r:
             self.send("reboot", self.t("reboot_title"), self.t("reboot_msg", names=", ".join(sorted(fresh_r))), "warn")
 
@@ -517,6 +541,15 @@ def api_save():
     _admin()
     NOTIFIER.update(request.get_json(silent=True) or {})
     return jsonify({"ok": True, "config": NOTIFIER.public()})
+
+
+@bp.post("/api/notify/summary")
+def api_summary():
+    _admin()
+    c = current_app.extensions["collector"]
+    with c.lock:
+        groups = list(c.snapshot.get("_full", []))
+    return jsonify(NOTIFIER.summary_now(groups))
 
 
 @bp.post("/api/notify/test/<channel>")

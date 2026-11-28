@@ -1,5 +1,15 @@
 [
 [
+"^✓ Verstuurd: (\\d+) node of container met updates\\.$",
+"",
+"✓ Sent: $1 node or container with updates."
+],
+[
+"^✓ Verstuurd: (\\d+) nodes of containers met updates\\.$",
+"",
+"✓ Sent: $1 nodes or containers with updates."
+],
+[
 "^(.+) \\((.+) vrij\\)$",
 "",
 "$1 ($2 free)"

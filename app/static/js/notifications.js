@@ -65,6 +65,8 @@
     var ev = cfg.events;
     root.innerHTML =
       '<div style="display:flex;flex-direction:column;gap:20px">' +
+      (['prowl', 'ntfy', 'pushover', 'webhook'].some(function (ch) { return cfg.channels[ch].enabled; }) ? '' :
+        '<div class="card pad c-warn" role="status">Geen enkel kanaal staat op Aan, dus er worden geen meldingen verstuurd. De testknop werkt ook als een kanaal uitstaat. Zet bij een kanaal Aan aan en sla de wijzigingen op.</div>') +
       '<section class="card pad"><h2 class="small-title" id="h-events">Waarover wil je een melding?</h2><div role="group" aria-labelledby="h-events" style="display:grid;gap:10px;margin-top:8px">' +
       EVENTS.map(function (x) {
         return '<label class="check" style="align-items:flex-start"><input type="checkbox" data-ev="' + x[0] + '"' + (ev[x[0]] ? ' checked' : '') + '><span><strong>' + e(x[1]) + '</strong><br><span class="small muted">' + e(x[2]) + '</span></span></label>';
@@ -77,6 +79,8 @@
       }).join('') + '</select></label></div>' +
       '<p class="small muted" style="margin:12px 0 0;line-height:1.5">Je krijgt een melding als iets verandert, niet bij elke controle. Na een herstart van PVE Fleet worden bestaande situaties niet opnieuw gemeld. Tijdens een automatische rolling update blijven de berichten over updates en herstarten stil; je krijgt dan één bericht als hij klaar is of stopt.</p></section>' +
       ['prowl', 'ntfy', 'pushover', 'webhook'].map(chCard).join('') +
+      '<section class="card pad"><h2 class="small-title" id="h-open">Openstaande updates melden</h2><p class="muted small" style="margin:0 0 12px;line-height:1.5">Je krijgt alleen een melding als er iets nieuws bij komt. Wat al openstond toen je meldingen aanzette, hoor je dus niet meer. Met deze knop stuur je nu één bericht met alles wat openstaat, naar de kanalen die aan staan. Zo zie je ook meteen of het goed werkt.</p>' +
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" id="n-open" aria-describedby="h-open">Stuur overzicht van openstaande updates</button><span class="small" id="res-open" role="status" aria-live="polite"></span></div></section>' +
       '<section class="card pad"><div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap"><span class="small c-ok" id="n-saved" role="status" aria-live="polite"></span>' +
       '<button type="button" class="btn lg primary" id="n-save">Wijzigingen opslaan</button></div>' +
       '<p class="small muted" style="margin:10px 0 0;line-height:1.5">De sleutels staan in <span class="mono">data/notify.json</span>, net als je andere geheimen. Bewaar een back-up van <span class="mono">data/</span> dus veilig.</p></section>' +
@@ -111,7 +115,19 @@
         t.disabled = false;
         out.className = 'small ' + (r.ok ? 'c-ok' : 'c-crit');
         out.textContent = r.ok ? '✓ Verstuurd. Kijk op je telefoon of in je kanaal.' : '✗ Mislukt: ' + (r.error || 'onbekende fout');
+        if (r.ok && !chValues(ch).enabled) { out.className = 'small c-warn'; out.textContent = '✓ Verstuurd, maar let op: dit kanaal staat niet op Aan. Echte meldingen komen pas aan als je Aan aanvinkt en de wijzigingen opslaat.'; }
       }, function (err) { t.disabled = false; out.className = 'small c-crit'; out.textContent = '✗ ' + err.message; });
+      return;
+    }
+    if (ev.target.id === 'n-open') {
+      var ob = ev.target, ro = document.getElementById('res-open');
+      ro.className = 'small muted'; ro.textContent = 'Versturen…'; ob.disabled = true;
+      PF.postJSON('/api/notify/summary', {}).then(function (r) {
+        ob.disabled = false;
+        if (!r.ok) { ro.className = 'small c-crit'; ro.textContent = '✗ ' + r.error; return; }
+        ro.className = 'small ' + (r.sent ? 'c-ok' : 'muted');
+        ro.textContent = r.sent ? '✓ Verstuurd: ' + r.count + (r.count === 1 ? ' node of container met updates.' : ' nodes of containers met updates.') : 'Er staan geen updates open.';
+      }, function (err) { ob.disabled = false; ro.className = 'small c-crit'; ro.textContent = '✗ ' + err.message; });
       return;
     }
     if (ev.target.id === 'n-save') {
