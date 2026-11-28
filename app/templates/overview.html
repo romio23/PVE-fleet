@@ -9,5 +9,6 @@
   </main>
 </div>
 <script nonce="{{ csp_nonce }}">window.PF_NAV_MANUAL = true;</script>
+<script src="{{ url_for('static', filename='js/history.js') }}?v={{ version }}"></script>
 <script src="{{ url_for('static', filename='js/overview.js') }}?v={{ version }}"></script>
 {% endblock %}

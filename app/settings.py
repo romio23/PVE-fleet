@@ -35,6 +35,11 @@ def _sha(s):
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
 
+# Blokken van het overzicht. Elk blok hoort bij een vaste zone; je kiest wat zichtbaar is en de volgorde binnen een zone.
+OVERVIEW_ZONES = (("top", ("kpis",)), ("main", ("trend", "clusters", "alone")), ("side", ("alerts", "backups", "tasks")))
+OVERVIEW_BLOCKS = tuple(b for _z, bs in OVERVIEW_ZONES for b in bs)
+
+
 class SettingsStore:
     def __init__(self, data_dir):
         self.path = os.path.join(data_dir, "settings.json")
@@ -66,6 +71,19 @@ class SettingsStore:
                 os.chmod(self.path, 0o600)
             except OSError:
                 pass
+
+    # ---------- indeling van het overzicht ----------
+    def overview_layout(self):
+        """{"order": [alle blokken, per zone in de gekozen volgorde], "hidden": [verborgen blokken]}."""
+        saved = (self.data.get("layout") or {}).get("overview") or {}
+        return normalize_layout(saved.get("order"), saved.get("hidden"))
+
+    def set_overview_layout(self, order, hidden):
+        lay = normalize_layout(order, hidden)
+        with self.lock:
+            self.data.setdefault("layout", {})["overview"] = lay
+            self.save()
+        return lay
 
     # ---------- beheerder ----------
     @property
@@ -223,3 +241,19 @@ class Limiter:
 
     def locked_keys(self):
         return [k for k in list(self.state) if self.locked_for(k)]
+
+
+def normalize_layout(order, hidden):
+    """Maak van wat de browser stuurt een geldige indeling: onbekende blokken vallen weg, ontbrekende komen op hun
+    standaardplek terug, en een blok blijft altijd in zijn eigen zone."""
+    order = [b for b in (order if isinstance(order, list) else []) if isinstance(b, str)]
+    hidden = [b for b in (hidden if isinstance(hidden, list) else []) if isinstance(b, str) and b in OVERVIEW_BLOCKS]
+    out = []
+    for _zone, blocks in OVERVIEW_ZONES:
+        mine = [b for b in order if b in blocks]
+        seen = []
+        for b in mine + list(blocks):
+            if b not in seen:
+                seen.append(b)
+        out.extend(seen)
+    return {"order": out, "hidden": [b for b in OVERVIEW_BLOCKS if b in hidden]}

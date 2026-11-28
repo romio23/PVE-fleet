@@ -144,11 +144,14 @@
     if (n.version && /^8\./.test(n.version)) {
       html += '<section class="banner warn"><div class="txt"><div class="ttl">Deze node draait Proxmox VE ' + e(n.version) + '</div><div class="desc">Er is een nieuwere hoofdversie (9.x). Draai eerst <span class="mono">pve8to9 --full</span> en lees de upgrade-instructies van Proxmox.</div></div></section>';
     }
-    html += metrics(d) + '<div class="cols"><div class="col-main">' + guests(d) + '</div><div class="col-side">' + storage(d) + disks(d) + packages(d) + tasks(d) + '</div></div>';
+    html += metrics(d) + (n.status === 'online' ? PFH.html('nd', 'Verloop van deze node') : '') + '<div class="cols"><div class="col-main">' + guests(d) + '</div><div class="col-side">' + storage(d) + disks(d) + packages(d) + tasks(d) + '</div></div>';
     app.innerHTML = html;
   }
 
   function rerender() { if (lastData) render(lastData); }
+  PFH.init('nd', { server: server, node: nodeName }, rerender);
+  PFH.load('nd');
+  setInterval(function () { if (!document.hidden) PFH.load('nd', true); }, 60000);
   app.addEventListener('click', function (ev) {
     var t = ev.target;
     if (!t.closest) return;

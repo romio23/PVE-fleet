@@ -461,10 +461,12 @@ class FakeClient:
                     "uptime": self._uptime(node, s), "cpu": s["cpu"], "wait": 0.012}
         if rest == "/rrddata":
             now = int(time.time())
-            return [{"time": now - (69 - k) * 60, "cpu": _wiggle(s["cpu"], k / 4.0, 0.06), "maxcpu": s["cpus"],
+            # uur: 70 punten per minuut; dag: 96 per kwartier; week: 84 per twee uur (zoals Proxmox ongeveer levert)
+            n_pts, step = {"day": (96, 900), "week": (84, 7200)}.get((params or {}).get("timeframe"), (70, 60))
+            return [{"time": now - (n_pts - 1 - k) * step, "cpu": _wiggle(s["cpu"], k / 4.0, 0.06), "maxcpu": s["cpus"],
                      "memused": s["mem"] * GB * _wiggle(s["used"], k / 9.0, 0.015), "memtotal": s["mem"] * GB,
                      "netin": 2e6 * (1 + math.sin(k / 5.0)) + 4e6 * s["cpu"], "netout": 8e5 * (1 + math.cos(k / 6.0)),
-                     "iowait": 0.01 + 0.008 * math.sin(k / 3.0), "loadavg": s["cpus"] * s["cpu"]} for k in range(70)]
+                     "iowait": 0.01 + 0.008 * math.sin(k / 3.0), "loadavg": s["cpus"] * s["cpu"]} for k in range(n_pts)]
         if rest == "/apt/update":
             pk = [("pve-manager", "9.0.10", "9.0.11", "Proxmox"), ("proxmox-kernel-6.14", "6.14.8-2", "6.14.11-1", "Proxmox"),
                   ("openssl", "3.5.1-1", "3.5.1-1+deb13u1", "Debian-Security"), ("libc6", "2.41-12", "2.41-12+deb13u1", "Debian-Security"),

@@ -294,3 +294,21 @@ th.sortable .dir { font-size: 10px; margin-left: 4px; }
 /* accessibility */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 p a:not(.btn), .small a:not(.btn), .muted a:not(.btn) { text-decoration: underline; }
+
+/* verloop (history.js) */
+.hseg { display: inline-flex; gap: 6px; }
+.hchart { position: relative; color: var(--text2); }
+.hchart svg { display: block; width: 100%; height: auto; font-family: var(--mono); }
+.htip { position: absolute; pointer-events: none; background: var(--panel2); border: 1px solid var(--line3); border-radius: 8px; padding: 6px 10px; font-size: 12px; white-space: nowrap; z-index: 2; color: var(--text); }
+.htip i, .hleg i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.hlegs { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; font-size: 13px; color: var(--text2); }
+.hleg b { font-family: var(--mono); font-weight: 500; color: var(--text); margin-left: 2px; }
+.hseg .btn[aria-pressed="true"] { border-color: var(--info); color: var(--info); }
+
+/* overzicht aanpassen */
+.lrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line2); }
+.lrow label { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.lrow .cb { width: 20px; height: 20px; accent-color: var(--warn); }
+.lbtns { display: inline-flex; gap: 6px; }
+.lrow .iconbtn { width: 36px; padding: 0; justify-content: center; }
+.lrow .btn[disabled] { opacity: .35; cursor: default; }

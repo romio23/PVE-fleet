@@ -5,5 +5,6 @@
 <main class="page" id="app" data-server="{{ server }}" data-node="{{ node }}" data-cluster="{{ 1 if is_cluster else 0 }}">
   <div class="loading">Gegevens ophalen…</div>
 </main>
+<script src="{{ url_for('static', filename='js/history.js') }}?v={{ version }}"></script>
 <script src="{{ url_for('static', filename='js/node.js') }}?v={{ version }}"></script>
 {% endblock %}

@@ -211,6 +211,19 @@ def api_settings():
                     "pin_actions_all": PIN_ACTION_KEYS, "locked": len(pin_limiter.locked_keys())})
 
 
+@bp.get("/api/layout/overview")
+def api_layout_get():
+    return jsonify(store().overview_layout())
+
+
+@bp.post("/api/layout/overview")
+def api_layout_set():
+    body = request.get_json(silent=True) or {}
+    if body.get("reset"):
+        return jsonify(store().set_overview_layout([], []))
+    return jsonify(store().set_overview_layout(body.get("order"), body.get("hidden")))
+
+
 @bp.post("/api/settings/kiosk")
 def api_settings_kiosk():
     try:

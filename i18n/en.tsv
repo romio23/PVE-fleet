@@ -1863,3 +1863,39 @@ Pakketlijst verversen mislukt.|||Package list refresh failed.
 De node kan zijn pakketbronnen niet bereiken (netwerk, DNS of IPv6). De lijst met updates kan daardoor verouderd zijn, ook als er 'Up-to-date' staat.|||The node cannot reach its package sources (network, DNS or IPv6). The list of updates may therefore be out of date, even when it says 'Up-to-date'.
 Oplossing op de node:|||Fix on the node:
 pakketlijst verversen mislukt: de node kan zijn pakketbronnen niet bereiken (netwerk of DNS); er is niets bijgewerkt|||package list refresh failed: the node cannot reach its package sources (network or DNS); nothing was upgraded
+Verloop per node|||Trend per node
+Verloop van deze node|||Trend of this node
+1 uur|||1 hour
+1 dag|||1 day
+1 week|||1 week
+Grootheid|||Metric
+Periode|||Period
+Verloop ophalen…|||Loading trend…
+Het verloop kon niet worden opgehaald.|||The trend could not be loaded.
+Nog geen verloop beschikbaar.|||No trend available yet.
+CPU-verloop per node|||CPU trend per node
+RAM-verloop per node|||RAM trend per node
+Aanpassen|||Customize
+Overzicht aanpassen|||Customize overview
+Kies welke blokken je ziet en in welke volgorde. Dit geldt voor iedereen die dit dashboard gebruikt en wordt meteen bewaard.|||Choose which blocks you see and in which order. This applies to everyone who uses this dashboard and is saved right away.
+Bovenaan|||At the top
+Hoofdkolom|||Main column
+Zijkolom|||Side column
+Kerncijfers|||Key figures
+Naar boven|||Move up
+Naar beneden|||Move down
+Standaard herstellen|||Restore defaults
+Naar boven: Kerncijfers|||Move up: Key figures
+Naar beneden: Kerncijfers|||Move down: Key figures
+Naar boven: Verloop per node|||Move up: Trend per node
+Naar beneden: Verloop per node|||Move down: Trend per node
+Naar boven: Clusters|||Move up: Clusters
+Naar beneden: Clusters|||Move down: Clusters
+Naar boven: Losse nodes|||Move up: Standalone nodes
+Naar beneden: Losse nodes|||Move down: Standalone nodes
+Naar boven: Alerts|||Move up: Alerts
+Naar beneden: Alerts|||Move down: Alerts
+Naar boven: Back-uptaken laatste 24 u|||Move up: Backup tasks last 24 h
+Naar beneden: Back-uptaken laatste 24 u|||Move down: Backup tasks last 24 h
+Naar boven: Recente taken|||Move up: Recent tasks
+Naar beneden: Recente taken|||Move down: Recent tasks
