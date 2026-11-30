@@ -224,6 +224,19 @@ def wake(server, node):
     return False
 
 
+# Updates in VM's via de guest agent (demo): (osinfo-id, mooie naam, pm, n, sec, apps). 120 staat uit, 200 is FreeBSD.
+DEMO_VM_UPDATES = {
+    102: ("ubuntu", "Ubuntu 24.04.3 LTS", "apt", 6, 2, {}),
+    101: ("debian", "Debian GNU/Linux 12 (bookworm)", "apt", 3, 0, {}),
+    110: ("debian", "Debian GNU/Linux 12 (bookworm)", "apt", 14, 5, {}),
+    140: ("debian", "Debian GNU/Linux 13 (trixie)", "apt", 0, 0, {}),
+    142: ("debian", "Debian GNU/Linux 12 (bookworm)", "apt", 1, 0, {}),
+    203: ("ubuntu", "Ubuntu 22.04.5 LTS", "apt", 9, 3, {}),
+    210: ("alpine", "Alpine Linux v3.22", "apk", 0, 0, {}),
+    200: ("freebsd", "FreeBSD 14.1", None, None, None, {}),
+}
+
+
 # Updates in containers (demo): wat 'apt-get -s dist-upgrade' en de versiebestanden zouden laten zien
 DEMO_CT_UPDATES = {
     100: ("apt", 4, 1, "Debian GNU/Linux 12 (bookworm)", {}),
@@ -309,7 +322,7 @@ class FakeClient:
             if path == "/access/permissions":
                 all_privs = ["Sys.Audit", "VM.Audit", "Datastore.Audit", "VM.PowerMgmt", "VM.Snapshot",
                              "VM.Snapshot.Rollback", "VM.Backup", "VM.Migrate", "Datastore.AllocateSpace", "Sys.PowerMgmt",
-                             "VM.Console", "Sys.Console", "VM.GuestAgent.Audit", "Sys.Modify", "VM.Allocate", "VM.Config.Disk",
+                             "VM.Console", "Sys.Console", "VM.GuestAgent.Audit", "VM.GuestAgent.Unrestricted", "Sys.Modify", "VM.Allocate", "VM.Config.Disk",
                              "VM.Config.Network", "VM.Config.Options"]
                 return {"/": {p: 1 for p in all_privs}}
             if path.startswith("/access/users/"):
@@ -572,6 +585,21 @@ class FakeClient:
             return {"running": 1 if running else 0, "allowed_nodes": others, "not_allowed_nodes": {},
                     "local_disks": [{"volid": "local-zfs:vm-{}-disk-0".format(vmid), "size": 64 * GB, "is_unused": 0}],
                     "local_resources": ["usb0"] if vmid == 101 else []}
+        if rest == "/agent/get-osinfo":
+            if kind != "qemu" or not running:
+                raise PveError("500 VM {} is not running".format(vmid))
+            if vmid not in DEMO_VM_UPDATES:
+                raise PveError("500 QEMU guest agent is not running")
+            oid, pretty = DEMO_VM_UPDATES[vmid][:2]
+            return {"result": {"id": oid, "name": pretty.split()[0], "pretty-name": pretty, "kernel-release": "6.8.0"}}
+        if rest == "/agent/exec-status":
+            ex = STATE.setdefault("vm_exec", {}).get(vmid)
+            if not ex:
+                raise PveError("500 no such pid")
+            ex["polls"] += 1
+            if ex["polls"] < 2:      # de eerste keer is het script nog bezig
+                return {"exited": 0}
+            return {"exited": 1, "exitcode": 0, "out-data": ex["out"]}
         if rest in ("/agent/network-get-interfaces", "/interfaces"):
             if not running:
                 raise PveError("500 VM {} is not running".format(vmid))
@@ -729,6 +757,17 @@ class FakeClient:
                     st["since"] = time.time()
             return f
 
+        if rest == "agent/exec":
+            if kind != "qemu" or not st["running"]:
+                raise PveError("500 VM {} is not running".format(vmid))
+            cmd = data.get("command")
+            if not isinstance(cmd, list) or len(cmd) < 3 or cmd[:2] != ["/bin/sh", "-c"]:
+                raise PveError("500 demo kent dit commando niet")
+            oid, pretty, pm, n, sec, apps = DEMO_VM_UPDATES.get(vmid, ("debian", "Debian GNU/Linux 12 (bookworm)", "apt", 0, 0, {}))
+            out = "pm={} n={} sec={}\nos={}\n".format(pm or "none", -1 if n is None else n, sec or 0, pretty)
+            out += "".join("app {}={}\n".format(k, v) for k, v in apps.items())
+            STATE.setdefault("vm_exec", {})[vmid] = {"polls": 0, "out": out}
+            return {"pid": 4000 + vmid}
         m = re.match(r"^status/(start|shutdown|stop|reboot)$", rest)
         if m:
             act = m.group(1)

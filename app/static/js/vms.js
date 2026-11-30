@@ -105,6 +105,7 @@
         '<td class="mono muted">' + PF.uptime(v.uptime) + '</td>' +
         '<td><div class="rowacts">' + (v.reachable ? '<button type="button" class="btn ghost iconbtn" data-one="' + (on ? 'shutdown' : 'start') + '" data-key="' + e(k(v)) + '" aria-label="' + (on ? 'Afsluiten: ' : 'Starten: ') + e(v.name) + '" title="' + (on ? 'Afsluiten' : 'Starten') + '" style="color:' + (on ? 'var(--text2)' : 'var(--ok)') + '">' +
           '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + (on ? '<path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"></path>' : '<path d="M7 5l12 7-12 7z"></path>') + '</svg></button>' : '') +
+        (v.type === 'qemu' && on && v.reachable ? '<button type="button" class="btn ghost" data-ssh="' + e(k(v)) + '" title="Toon het SSH-commando voor deze VM" aria-label="SSH: ' + e(v.name) + '">SSH</button>' : '') +
         '<a class="btn ghost" href="' + url + '">Details</a></div></td></tr>';
     }).join('') : '<tr><td colspan="12"><div class="empty">' + (data.vms.length ? 'Geen VM\'s of containers die bij dit filter passen.' : 'Nog geen VM\'s of containers gevonden.') + '</div></td></tr>';
   }
@@ -126,6 +127,12 @@
   });
   document.getElementById('app').addEventListener('click', function (ev) {
     if (!data || !ev.target.closest) return;
+    var sb = ev.target.closest('[data-ssh]');
+    if (sb) {
+      var sv = data.vms.filter(function (x) { return k(x) === sb.getAttribute('data-ssh'); })[0];
+      if (sv) PFA.ssh(gobj(sv), sv.ips && sv.ips.length ? sv.ips : (sv.ip ? [sv.ip] : []), sv.upd && sv.upd.pm);
+      return;
+    }
     var b = ev.target.closest('[data-one]');
     if (b) {
       var v = data.vms.filter(function (x) { return k(x) === b.getAttribute('data-key'); })[0];

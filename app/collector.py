@@ -69,7 +69,7 @@ def nodes_needing_update(nodes):
 def _guest_work(groups=None):
     from . import guestupdates
     try:
-        valid = None if groups is None else {g["server"]: {x["vmid"] for x in g["guests"] if x["type"] == "lxc"} for g in groups}
+        valid = None if groups is None else {g["server"]: {x["vmid"] for x in g["guests"] if x["type"] in ("lxc", "qemu")} for g in groups}
         return guestupdates.work_stats(valid)
     except Exception:  # pragma: no cover
         return {"containers": 0, "security": 0, "packages": 0, "apps": 0}

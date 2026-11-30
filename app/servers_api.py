@@ -142,6 +142,7 @@ PERM_CHECKS = [
 OPTIONAL_CHECKS = [
     ("jobs", "Openstaande updates lezen, back-upjobs aanpassen, certificaten op nodes zetten (optioneel)", ["Sys.Modify"]),
     ("restore", "Back-ups terugzetten als nieuwe VM of container (optioneel)", ["VM.Allocate", "VM.Config.Disk", "VM.Config.Network", "VM.Config.Options"]),
+    ("vmupdates", "Updates in VM's controleren: een controlescript in de VM starten via de guest agent (optioneel)", ["VM.GuestAgent.Unrestricted"]),
 ]
 # Rol voor het terugzetten van back-ups (SDN.Use is voor een andere bridge; Proxmox 8 en nieuwer vragen erom)
 RESTORE_PRIVS = ("VM.Allocate VM.Config.Disk VM.Config.Network VM.Config.Options VM.Config.CPU VM.Config.Memory VM.Config.HWType "
@@ -162,6 +163,12 @@ def agent_priv(version):
     return "VM.Monitor" if m is not None and m < 9 else "VM.GuestAgent.Audit"
 
 
+def exec_priv(version):
+    """Een commando in een VM starten (agent/exec): Proxmox 9 VM.GuestAgent.Unrestricted, ouder VM.Monitor."""
+    m = _major(version)
+    return "VM.Monitor" if m is not None and m < 9 else "VM.GuestAgent.Unrestricted"
+
+
 def check_permissions(c, token_id, version=None):
     """Lees de rechten van het token uit en maak passende pveum-commando's."""
     ap = agent_priv(version)
@@ -177,8 +184,10 @@ def check_permissions(c, token_id, version=None):
             have.update(k for k, v in privs.items() if v)
     result = [{"key": key, "label": label, "privs": privs, "ok": all(p in have for p in privs),
                "missing": [p for p in privs if p not in have]} for key, label, privs in checks]
+    ep = exec_priv(version)
+    opt_checks = [(k, l, [ep if x == "VM.GuestAgent.Unrestricted" else x for x in pr]) for k, l, pr in OPTIONAL_CHECKS]
     optional = [{"key": key, "label": label, "privs": privs, "ok": all(p in have for p in privs), "optional": True,
-                 "missing": [p for p in privs if p not in have]} for key, label, privs in OPTIONAL_CHECKS]
+                 "missing": [p for p in privs if p not in have]} for key, label, privs in opt_checks]
     user, _, token = token_id.partition("!")
     privsep = None
     try:
@@ -211,6 +220,11 @@ def check_permissions(c, token_id, version=None):
         opt_lines.append("pveum acl modify / --users {} --roles FleetRestore".format(user))
         if privsep is not False:
             opt_lines.append("pveum acl modify / --tokens '{}' --roles FleetRestore".format(token_id))
+    if "vmupdates" in missing_opt:
+        opt_lines.append('pveum role add FleetVmExec --privs "{0}" 2>/dev/null || pveum role modify FleetVmExec --privs "{0}"'.format(ep))
+        opt_lines.append("pveum acl modify / --users {} --roles FleetVmExec".format(user))
+        if privsep is not False:
+            opt_lines.append("pveum acl modify / --tokens '{}' --roles FleetVmExec".format(token_id))
     return {"perms": result + optional, "privsep": privsep, "commands": "\n".join(lines),
             "optional_commands": "\n".join(opt_lines)}
 

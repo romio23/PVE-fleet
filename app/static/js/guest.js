@@ -58,7 +58,6 @@ document.addEventListener('click', function (ev) {
   }
 
   function updCard(d, g) {
-    if (kind === 'qemu') return '';
     var u = d.gupd;
     if (!u) return '';
     var body;
@@ -76,11 +75,12 @@ document.addEventListener('click', function (ev) {
       body = '<div class="kv">' + rows + '</div>' +
         (r.error ? '<div class="small c-warn" style="margin-top:6px">' + e(r.error) + '</div>' : '') +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
-        (on && r.count ? '<button type="button" class="btn primary" data-upd="os">Bijwerken</button>' : '') +
-        (on && main && main.update ? '<button type="button" class="btn blue" data-upd="app">App bijwerken</button>' : '') + '</div>' +
+        (kind === 'qemu' ? (on ? '<button type="button" class="btn ghost" data-upd="ssh">SSH</button>' : '') :
+          (on && r.count ? '<button type="button" class="btn primary" data-upd="os">Bijwerken</button>' : '')) +
+        (kind !== 'qemu' && on && main && main.update ? '<button type="button" class="btn blue" data-upd="app">App bijwerken</button>' : '') + '</div>' +
         '<div class="small muted" style="margin-top:8px">Gecontroleerd ' + PF.when(r.checked) + (r.stale ? ' (laatst bekend)' : '') + '</div>';
     }
-    body += '<div class="small" style="margin-top:6px"><a href="#" data-upd="repo">' + (u.repo_override ? 'App-repository: <span class="mono">' + e(u.repo_override) + '</span>' : 'App-repository instellen') + '</a></div>';
+    if (kind !== 'qemu') body += '<div class="small" style="margin-top:6px"><a href="#" data-upd="repo">' + (u.repo_override ? 'App-repository: <span class="mono">' + e(u.repo_override) + '</span>' : 'App-repository instellen') + '</a></div>';
     return '<section class="card pad"><h2 class="small-title">Updates</h2>' + body + '</section>';
   }
 
@@ -169,6 +169,7 @@ document.addEventListener('click', function (ev) {
       var w = ub.getAttribute('data-upd'), u = last.gupd || {}, r = u.result || {};
       var main = (r.apps || []).filter(function (a) { return a.update; })[0] || (r.apps || []).filter(function (a) { return a.main; })[0] || (r.apps || [])[0];
       var recheck = function () { PF.postJSON('/api/guest-updates/' + encodeURIComponent(server) + '/check').then(function () { setTimeout(function () { PF.getJSON(url).then(onData, onErr); }, 4000); }, function () {}); };
+      if (w === 'ssh') return PFA.ssh(gobj(), last.ips && last.ips.length ? last.ips : (last.ip ? [last.ip] : []), r.pm);
       if (w === 'os') return PFA.guestUpdate(gobj(), 'os', { pm: r.pm, count: r.count, security: r.security }, recheck);
       if (w === 'app') return PFA.guestUpdate(gobj(), 'app', { app: main && main.name, installed: main && main.installed, latest: main && main.latest }, recheck);
       if (w === 'repo') return PFA.modal({ title: 'App-repository voor ' + last.row.name,

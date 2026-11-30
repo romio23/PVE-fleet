@@ -217,11 +217,23 @@ def save(cfg, servers=None, demo=None):
         data, sort_keys=False, allow_unicode=True, default_flow_style=None, width=120)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     if os.path.exists(path):
-        shutil.copy2(path, path + ".bak")   # vorige versie bewaren
+        try:
+            shutil.copyfile(path, path + ".bak")   # vorige versie bewaren (zonder rechten/tijden over te nemen)
+        except OSError:
+            pass                                    # de back-up is een extra: opslaan gaat voor
     tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(text)
-    os.replace(tmp, path)
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
+        os.replace(tmp, path)
+    except OSError:
+        # sommige schijven (bijv. Synology met ACL's) weigeren hernoemen over een bestaand bestand: schrijf dan in het bestand zelf
+        try:
+            os.remove(tmp)
+        except OSError:
+            pass
+        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(text)
     try:
         os.chmod(path, 0o600)
     except OSError:

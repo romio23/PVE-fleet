@@ -1907,3 +1907,32 @@ Geen enkel kanaal staat op Aan. Zet bij een kanaal Aan aan en sla de wijzigingen
 De melding 'Nieuwe updates' staat uit. Zet hem aan en sla de wijzigingen op.|||The notification 'New updates' is off. Switch it on and save the changes.
 Er staan geen updates open.|||No updates are open.
 Verstuurd, maar let op: dit kanaal staat niet op Aan. Echte meldingen komen pas aan als je Aan aanvinkt en de wijzigingen opslaat.|||Sent, but note: this channel is not switched On. Real notifications only arrive once you tick On and save the changes.
+Toon het SSH-commando voor deze VM|||Show the SSH command for this VM
+Alles is bijgewerkt.|||Everything is up to date.
+Pakketupdates in de containers (en, als je dat aanzet, in Linux-VM's) en nieuwe versies van de apps (community-scripts):|||Package updates in the containers (and, if you turn it on, in Linux VMs) and new versions of the apps (community-scripts):
+VM's controleert PVE Fleet alleen als je dat per server aanzet (Instellingen). Bijwerken in een VM doe je zelf, via SSH of de console. Docker-containers binnen een VM of container worden niet gecontroleerd.|||PVE Fleet only checks VMs if you turn that on per server (Settings). You update inside a VM yourself, via SSH or the console. Docker containers inside a VM or container are not checked.
+VM's niet gecontroleerd: geen recht om de guest agent te gebruiken. Zie Instellingen › Rechten, onderdeel “Updates in VM's”.|||VMs not checked: no permission to use the guest agent. See Settings › Permissions, section “Updates in VMs”.
+Ook Linux-VM's controleren (via de QEMU guest agent)|||Also check Linux VMs (via the QEMU guest agent)
+Alleen lezen: in de VM draait hetzelfde controlescript, dat niets installeert (het ververst hooguit de pakketlijsten). Vereist de guest agent in de VM en het recht VM.GuestAgent.Unrestricted (Proxmox 9) of VM.Monitor (Proxmox 8) voor het token; zie Instellingen › Rechten.|||Read-only: the same check script runs in the VM and installs nothing (at most it refreshes the package lists). Needs the guest agent in the VM and the VM.GuestAgent.Unrestricted permission (Proxmox 9) or VM.Monitor (Proxmox 8) for the token; see Settings › Permissions.
+guest agent staat uit (VM, Opties, QEMU Guest Agent)|||guest agent is off (VM, Options, QEMU Guest Agent)
+guest agent reageert niet: draait qemu-guest-agent in de VM?|||guest agent does not respond: is qemu-guest-agent running in the VM?
+guest agent time-out: de VM antwoordt niet op tijd|||guest agent time-out: the VM does not answer in time
+de VM draait niet|||the VM is not running
+geen rechten voor de guest agent|||no permission for the guest agent
+guest agent gaf geen proces terug|||guest agent returned no process
+onleesbare uitslag|||unreadable result
+Een browser kan zelf geen SSH-verbinding starten. Plak dit commando in een terminal op je computer (PowerShell, Terminal, ...).|||A browser cannot start an SSH connection by itself. Paste this command into a terminal on your computer (PowerShell, Terminal, ...).
+PVE Fleet kent geen IP-adres van deze VM. Het adres komt van de QEMU guest agent: staat die aan en draait hij in de VM? Daarna verschijnt het adres vanzelf.|||PVE Fleet does not know an IP address for this VM. The address comes from the QEMU guest agent: is it enabled and running in the VM? The address then appears by itself.
+IP-adres|||IP address
+Gebruikersnaam|||Username
+leeg = jouw gebruikersnaam op je computer|||empty = your username on your computer
+Openen in je SSH-programma|||Open in your SSH program
+De link werkt alleen als je computer een programma voor ssh:// heeft ingesteld.|||The link only works if your computer has a program set up for ssh://.
+Daarna bijwerken in de VM|||Then update inside the VM
+Updates in VM's controleren: een controlescript in de VM starten via de guest agent (optioneel)|||Check updates in VMs: start a check script in the VM via the guest agent (optional)
+Optioneel: updates in VM's controleren|||Optional: check updates in VMs
+Optioneel: back-ups terugzetten en updates in VM's controleren|||Optional: restore backups and check updates in VMs
+Optioneel: openstaande updates lezen en back-upjobs aanpassen en updates in VM's controleren|||Optional: read pending updates and modify backup jobs and check updates in VMs
+Optioneel: updates lezen, back-upjobs aanpassen en back-ups terugzetten en updates in VM's controleren|||Optional: read updates, change backup jobs and restore backups and check updates in VMs
+Updates in VM's controleren start een kort controlescript in de VM via de QEMU guest agent (VM.GuestAgent.Unrestricted, bij Proxmox 8 VM.Monitor). Het script kijkt alleen welke pakketten bijgewerkt kunnen worden en installeert niets. Het recht staat wel toe om elk commando in een VM met de agent te starten; geef het alleen als je dat vertrouwt. Zonder dit recht werkt alles, behalve deze controle.|||Checking updates in VMs starts a short check script in the VM via the QEMU guest agent (VM.GuestAgent.Unrestricted, VM.Monitor on Proxmox 8). The script only looks at which packages can be updated and installs nothing. The permission does allow starting any command in a VM through the agent; only grant it if you trust that. Without this permission everything works, except this check.
+Staat sudo niet op de VM (“sudo: opdracht niet gevonden”)? Gebruik dan dit; het vraagt het wachtwoord van root.|||Is sudo not installed on the VM (“sudo: command not found”)? Use this instead; it asks for the root password.

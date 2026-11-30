@@ -192,7 +192,7 @@ def api_start():
         except (KeyError, TypeError, ValueError):
             continue
         _, row = appdeploy._guest(app, server, vmid)
-        if row:
+        if row and row.get("type", "lxc") == "lxc":   # VM's werkt de gebruiker zelf bij (SSH of console)
             items.append({"server": server, "vmid": vmid, "name": row["name"], "state": "wait", "msg": None})
     if not items:
         return jsonify({"error": "Kies minstens één container"}), 400

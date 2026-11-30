@@ -51,7 +51,7 @@ T = {
     "nl": {
         "test_title": "PVE Fleet: testmelding", "test_msg": "Dit is een testmelding. Als je dit leest, werkt deze verbinding.",
         "upd_title": "PVE Fleet: nieuwe updates", "open_title": "PVE Fleet: openstaande updates", "upd_sec": "{n} security",
-        "more": "en {n} meer", "node": "node", "ct": "CT", "app": "app-update",
+        "more": "en {n} meer", "node": "node", "ct": "CT", "vm": "VM", "app": "app-update",
         "reboot_title": "PVE Fleet: herstart nodig", "reboot_msg": "{names}: herstarten voor een nieuwe kernel of bibliotheken.",
         "roll_done": "Rolling update klaar", "roll_done_msg": "{server}: alle nodes zijn bijgewerkt.",
         "roll_stop": "Rolling update gestopt", "roll_stop_msg": "{server}: gestopt op verzoek{where}.",
@@ -63,7 +63,7 @@ T = {
     "en": {
         "test_title": "PVE Fleet: test notification", "test_msg": "This is a test notification. If you can read this, this connection works.",
         "upd_title": "PVE Fleet: new updates", "open_title": "PVE Fleet: open updates", "upd_sec": "{n} security",
-        "more": "and {n} more", "node": "node", "ct": "CT", "app": "app update",
+        "more": "and {n} more", "node": "node", "ct": "CT", "vm": "VM", "app": "app update",
         "reboot_title": "PVE Fleet: restart needed", "reboot_msg": "{names}: restart for a new kernel or libraries.",
         "roll_done": "Rolling update finished", "roll_done_msg": "{server}: all nodes are updated.",
         "roll_stop": "Rolling update stopped", "roll_stop_msg": "{server}: stopped on request{where}.",
@@ -416,7 +416,7 @@ class Notifier:
                 else:
                     zr.add(rk)
             for x in gr.get("guests") or []:
-                if x.get("type") != "lxc" or not x.get("vmid"):
+                if x.get("type") not in ("lxc", "qemu") or not x.get("vmid"):
                     continue
                 s = guestupdates.summary(srv, x["vmid"])
                 if not s or s.get("error") or s.get("stale"):
@@ -424,7 +424,7 @@ class Notifier:
                 k = "ct:{}:{}".format(srv, x["vmid"])
                 cnt = int(s.get("count") or 0)
                 if cnt > 0 or s.get("app_update"):
-                    upd[k] = {"label": "{} {}{}".format(self.t("ct"), x["vmid"], " " + x["name"] if x.get("name") else ""),
+                    upd[k] = {"label": "{} {}{}".format(self.t("vm" if x.get("type") == "qemu" else "ct"), x["vmid"], " " + x["name"] if x.get("name") else ""),
                               "count": cnt, "security": int(s.get("security") or 0), "app": bool(s.get("app_update")),
                               "latest": str(s.get("app_latest") or "") if s.get("app_update") else ""}
                 else:

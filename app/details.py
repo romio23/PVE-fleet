@@ -244,8 +244,8 @@ def guest_detail(collector, server, node, kind, vmid):
     from . import guestupdates
     st = guestupdates.STORE
     out["gupd"] = None
-    if st is not None and kind == "lxc":
-        out["gupd"] = {"enabled": bool(st.settings(server).get("enabled")),
+    if st is not None and (kind == "lxc" or st.settings(server).get("vms")):
+        out["gupd"] = {"enabled": bool(st.settings(server).get("enabled")), "vm": kind == "qemu",
                        "result": (st.result(server).get("guests") or {}).get(str(vmid)),
                        "repo_override": st.data["repos"].get("{}/{}".format(server, vmid)),
                        "checking": server in st.running}

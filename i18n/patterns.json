@@ -1053,5 +1053,25 @@
 "^nog ± (\\d+) min$",
 "",
 "about $1 min left"
+],
+[
+"^SSH naar (.+)$",
+"",
+"SSH to $1"
+],
+[
+"^(\\d+) VM's & containers$",
+"",
+"$1 VMs & containers"
+],
+[
+"^controle duurde langer dan (\\d+) seconden$",
+"",
+"check took longer than $1 seconds"
+],
+[
+"^script gaf geen uitslag \\(exitcode (.+)\\)$",
+"",
+"script gave no result (exit code $1)"
 ]
 ]

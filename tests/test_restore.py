@@ -165,7 +165,7 @@ rest = [x for x in r["perms"] if x["key"] == "restore"][0]
 t("restore permission line is optional and reports what is missing", rest["optional"] and not rest["ok"] and "VM.Allocate" in rest["missing"])
 t("role commands for restore (and not for jobs, which is present)", "FleetRestore" in r["optional_commands"] and "SDN.Use" in r["optional_commands"]
   and "FleetJobs" not in r["optional_commands"] and "--tokens 'dashboard@pve!fleet' --roles FleetRestore" in r["optional_commands"])
-r = servers_api.check_permissions(PC(full + ["VM.Allocate", "VM.Config.Disk", "VM.Config.Network", "VM.Config.Options"]), "dashboard@pve!fleet", "9.0")
+r = servers_api.check_permissions(PC(full + ["VM.Allocate", "VM.Config.Disk", "VM.Config.Network", "VM.Config.Options", "VM.GuestAgent.Unrestricted"]), "dashboard@pve!fleet", "9.0")
 t("with the rights there is nothing left to suggest", not r["optional_commands"])
 
 print("\n%d fout(en)" % bad if bad else "\nAlles OK")

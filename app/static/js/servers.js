@@ -90,10 +90,13 @@
       if (r.optional_commands) {
         var om = r.perms.filter(function (x) { return x.optional && !x.ok; }).map(function (x) { return x.key; });
         var jobsM = om.indexOf('jobs') >= 0, restM = om.indexOf('restore') >= 0;
-        var sum = jobsM && restM ? 'Optioneel: updates lezen, back-upjobs aanpassen en back-ups terugzetten' : (restM ? 'Optioneel: back-ups terugzetten' : 'Optioneel: openstaande updates lezen en back-upjobs aanpassen');
+        var vmM = om.indexOf('vmupdates') >= 0;
+        var sum = (jobsM && restM ? 'Optioneel: updates lezen, back-upjobs aanpassen en back-ups terugzetten' : (restM ? 'Optioneel: back-ups terugzetten' : (jobsM ? 'Optioneel: openstaande updates lezen en back-upjobs aanpassen' : 'Optioneel'))) +
+          (vmM ? (jobsM || restM ? ' en updates in VM\'s controleren' : ': updates in VM\'s controleren') : '');
         h += '<details style="margin-top:10px"><summary class="small" style="cursor:pointer;color:var(--text2)">' + e(sum) + '</summary>' +
           (jobsM ? '<div class="small muted" style="margin:8px 0 6px;line-height:1.5">Proxmox vraagt hiervoor het recht <span class="mono">Sys.Modify</span> op het hele datacenter. Dat recht mag ook andere instellingen wijzigen (bijv. netwerk). Zonder dit recht ziet PVE Fleet niet welke updates er klaarstaan (wel of een node achterloopt op de andere nodes), en kun je back-upjobs alleen bekijken en nu uitvoeren.</div>' : '') +
           (restM ? '<div class="small muted" style="margin:8px 0 6px;line-height:1.5">Terugzetten als nieuwe VM of container vraagt onder meer <span class="mono">VM.Allocate</span> en, voor een andere bridge, <span class="mono">SDN.Use</span>. Zonder deze rechten kun je back-ups wel bekijken en maken, maar niet terugzetten.</div>' : '') +
+          (vmM ? '<div class="small muted" style="margin:8px 0 6px;line-height:1.5">Updates in VM\'s controleren start een kort controlescript in de VM via de QEMU guest agent (<span class="mono">VM.GuestAgent.Unrestricted</span>, bij Proxmox 8 <span class="mono">VM.Monitor</span>). Het script kijkt alleen welke pakketten bijgewerkt kunnen worden en installeert niets. Het recht staat wel toe om elk commando in een VM met de agent te starten; geef het alleen als je dat vertrouwt. Zonder dit recht werkt alles, behalve deze controle.</div>' : '') +
           '<pre class="log" style="max-height:none;user-select:all" id="perm-opt">' + e(r.optional_commands) + '</pre>' +
           '<button type="button" class="btn ghost" data-copy="perm-opt" style="margin-top:6px">Kopiëren</button></details>';
       }

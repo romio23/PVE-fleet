@@ -7,7 +7,7 @@
 
   function hasUpd(x) { return (x.count || 0) > 0 || (x.apps || []).some(function (a) { return a.update; }); }
   function mainApp(x) { var a = (x.apps || []).filter(function (a) { return a.update; })[0] || (x.apps || []).filter(function (a) { return a.main; })[0]; return a || (x.apps || [])[0] || null; }
-  function g(x) { return { server: x.server, node: x.node, type: 'lxc', vmid: x.vmid, name: x.name, status: x.status }; }
+  function g(x) { return { server: x.server, node: x.node, type: x.type || 'lxc', vmid: x.vmid, name: x.name, status: x.status }; }
 
   function pkgCell(x) {
     if (x.error) return '<span class="small c-warn" title="' + e(x.error) + '">fout</span>';
@@ -61,26 +61,29 @@
       ? '<span class="ctp-pill"><span class="spinner" aria-hidden="true"></span>Controleren' + (p && p.total ? ' · ' + Math.min(p.done + (p.current ? 1 : 0), p.total) + ' van ' + p.total : '…') + '</span>'
       : (s.checked ? '<span class="c-ok">✓ Gecontroleerd ' + e(checkedText(s.checked)) + '</span>' : '<span class="muted">Nog niet gecontroleerd</span>');
     var head = '<div class="card-head' + (s.checking ? ' ctp-head' : '') + '"><h2>' + e(s.group) + '</h2><span class="small muted ctp-meta">' + status + dot +
-      guests.length + ' containers' + (n ? dot + '<span class="c-warn">' + n + ' met updates</span>' : '') +
+      guests.length + (s.vms ? ' VM\'s & containers' : ' containers') + (n ? dot + '<span class="c-warn">' + n + ' met updates</span>' : '') +
       (!s.checking && bad ? dot + '<span class="c-crit">' + bad + ' niet bereikbaar</span>' : '') +
       (p ? etaText(p) : '') + '</span>' +
       '<div class="end"><button type="button" class="btn ghost" data-ct="check" data-s="' + e(name) + '"' + (s.checking ? ' disabled' : '') + '>' + (s.checking ? 'Bezig…' : 'Nu controleren') + '</button>' +
       '<button type="button" class="btn ghost" data-ct="setup" data-s="' + e(name) + '">Instellingen</button></div></div>' +
       (s.checking ? progressBlock(p) : '');
+    var vmNote = s.vm_error ? '<div class="small c-warn" style="padding:8px 18px 0">VM\'s niet gecontroleerd: ' + e(s.vm_error) + '. Zie Instellingen › Rechten, onderdeel &ldquo;Updates in VM\'s&rdquo;.</div>' : '';
     var rows = list.map(function (x) {
       var a = mainApp(x);
-      return '<tr><td><a href="' + PF.guestUrl(x.server, x.node, 'lxc', x.vmid) + '" style="font-weight:500">' + e(x.name) + '</a> <span class="mono muted small">' + x.vmid + '</span>' +
+      return '<tr><td><a href="' + PF.guestUrl(x.server, x.node, x.type || 'lxc', x.vmid) + '" style="font-weight:500">' + e(x.name) + '</a> <span class="mono muted small">' + x.vmid + '</span>' +
+        (x.type === 'qemu' ? ' <span class="typebadge">VM</span>' : '') +
         (x.stale ? '<div class="small muted">gestopt · laatst bekend</div>' : '') + '</td>' +
         '<td class="mono small">' + e(x.node) + '</td><td class="small muted">' + e(x.os || '—') + '</td>' +
         '<td>' + pkgCell(x) + '</td><td>' + appCell(x) + '</td>' +
         '<td><div class="rowacts">' +
-        ((x.count || 0) > 0 && x.status === 'running' ? '<button type="button" class="btn primary" data-ct="os" data-k="' + e(x.server + '/' + x.vmid) + '">Bijwerken</button>' : '') +
-        (a && a.update && x.status === 'running' ? '<button type="button" class="btn blue" data-ct="app" data-k="' + e(x.server + '/' + x.vmid) + '">App bijwerken</button>' : '') +
+        (x.type === 'qemu' ? (x.status === 'running' ? '<button type="button" class="btn ghost" data-ct="ssh" data-k="' + e(x.server + '/' + x.vmid) + '" title="Toon het SSH-commando voor deze VM">SSH</button>' : '') :
+          ((x.count || 0) > 0 && x.status === 'running' ? '<button type="button" class="btn primary" data-ct="os" data-k="' + e(x.server + '/' + x.vmid) + '">Bijwerken</button>' : '')) +
+        (x.type !== 'qemu' && a && a.update && x.status === 'running' ? '<button type="button" class="btn blue" data-ct="app" data-k="' + e(x.server + '/' + x.vmid) + '">App bijwerken</button>' : '') +
         '</div></td></tr>';
     }).join('');
-    var body = list.length ? '<div class="tablewrap"><table class="tbl" style="min-width:860px"><thead><tr><th>Container</th><th>Node</th><th>Systeem</th><th>Pakketten</th><th>App</th><th class="r"><span class="sr">Acties</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
-      : '<div class="small muted" style="padding:12px 18px">' + (guests.length ? 'Alle containers zijn bijgewerkt.' : (s.checking ? 'Bezig…' : 'Nog geen uitslag.')) + '</div>';
-    return '<section class="card" style="overflow:hidden">' + head + (nodeErr ? '<div style="padding:8px 18px 0">' + nodeErr + '</div>' : '') + body + '</section>';
+    var body = list.length ? '<div class="tablewrap"><table class="tbl" style="min-width:860px"><thead><tr><th>VM / container</th><th>Node</th><th>Systeem</th><th>Pakketten</th><th>App</th><th class="r"><span class="sr">Acties</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      : '<div class="small muted" style="padding:12px 18px">' + (guests.length ? 'Alles is bijgewerkt.' : (s.checking ? 'Bezig…' : 'Nog geen uitslag.')) + '</div>';
+    return '<section class="card" style="overflow:hidden">' + head + (nodeErr ? '<div style="padding:8px 18px 0">' + nodeErr + '</div>' : '') + vmNote + body + '</section>';
   }
 
   function render(d) {
@@ -89,7 +92,7 @@
     var on = names.filter(function (n) { return d.servers[n].enabled; });
     var off = names.filter(function (n) { return !d.servers[n].enabled; });
     var html = '<div class="pagehead" style="margin-top:10px"><div><h2 style="font-size:20px">Updates in VM\'s &amp; containers</h2>' +
-      '<p class="muted" style="margin:4px 0 0">Pakketupdates in de containers en nieuwe versies van de apps (community-scripts): <span>' + schedText(d) + '</span>' +
+      '<p class="muted" style="margin:4px 0 0">Pakketupdates in de containers (en, als je dat aanzet, in Linux-VM\'s) en nieuwe versies van de apps (community-scripts): <span>' + schedText(d) + '</span>' +
       (d.next ? ' <span class="small">(volgende: ' + e(PF.when(d.next)) + ')</span>' : '') + '.' +
       (d.admin ? ' <a href="#" data-ct="schedule">Wijzigen</a>' : '') + '</p></div>' +
       (on.length ? '<div class="end" style="flex-wrap:wrap;gap:8px">' + bulkButtons(d) + '<label class="check" style="margin:0"><input type="checkbox" id="ct-only"' + (onlyUpd ? ' checked' : '') + '>Alleen met updates</label></div>' : '') + '</div>';
@@ -101,7 +104,7 @@
           return '<div class="row"><span>' + e(d.servers[n].group) + ' <span class="small muted">' + (d.servers[n].kind === 'cluster' ? 'cluster' : 'losse node') + '</span></span><button type="button" class="btn primary" data-ct="setup" data-s="' + e(n) + '">Instellen</button></div>';
         }).join('') + '</div></section>';
     }
-    html += '<p class="small muted" style="margin:0">VM\'s worden nog niet gecontroleerd. Docker-containers binnen een VM of container ook niet.</p>';
+    html += '<p class="small muted" style="margin:0">VM\'s controleert PVE Fleet alleen als je dat per server aanzet (Instellingen). Bijwerken in een VM doe je zelf, via SSH of de console. Docker-containers binnen een VM of container worden niet gecontroleerd.</p>';
     root.innerHTML = '<div style="display:flex;flex-direction:column;gap:16px;margin-top:6px">' + html + '</div>';
   }
   var bulkRunning = false;
@@ -118,13 +121,13 @@
   // ------------------------------------------------------------ alles bijwerken
   function pkgTargets(d) {
     return Object.keys(d.guests).map(function (k) { return d.guests[k]; }).filter(function (x) {
-      return (x.count || 0) > 0 && x.status === 'running' && d.servers[x.server] && d.servers[x.server].enabled;
+      return (x.count || 0) > 0 && x.type !== 'qemu' && x.status === 'running' && d.servers[x.server] && d.servers[x.server].enabled;
     }).sort(function (a, b) { return a.vmid - b.vmid; });
   }
   function appTargets(d) {
     return Object.keys(d.guests).map(function (k) { return d.guests[k]; }).filter(function (x) {
       var m = mainApp(x);
-      return m && m.update && x.status === 'running' && d.servers[x.server] && d.servers[x.server].enabled;
+      return m && m.update && x.type !== 'qemu' && x.status === 'running' && d.servers[x.server] && d.servers[x.server].enabled;
     }).sort(function (a, b) { return a.vmid - b.vmid; });
   }
   function bulkButtons(d) {
@@ -244,10 +247,12 @@
         PF.postJSON('/api/guest-updates/' + encodeURIComponent(server) + '/settings', { enabled: false }).then(function () { PFA.toast('Uitgezet'); load(); });
       } }] : [];
       return PFA.modal({ title: 'Updates in containers · ' + s.group, wide: true, body: body,
-        fields: [{ name: 'port', label: 'SSH-poort van de nodes', value: '22', mono: true }],
+        fields: [{ name: 'port', label: 'SSH-poort van de nodes', value: '22', mono: true },
+          { name: 'vms', type: 'checkbox', label: 'Ook Linux-VM\'s controleren (via de QEMU guest agent)', value: !!s.vms,
+            hint: 'Alleen lezen: in de VM draait hetzelfde controlescript, dat niets installeert (het ververst hooguit de pakketlijsten). Vereist de guest agent in de VM en het recht VM.GuestAgent.Unrestricted (Proxmox 9) of VM.Monitor (Proxmox 8) voor het token; zie Instellingen › Rechten.' }],
         extra: extra, confirm: 'Inschakelen en testen', kind: 'primary',
         submit: function (v) {
-          return PF.postJSON('/api/guest-updates/' + encodeURIComponent(server) + '/settings', { enabled: true, port: v.port }).then(function () {
+          return PF.postJSON('/api/guest-updates/' + encodeURIComponent(server) + '/settings', { enabled: true, port: v.port, vms: !!v.vms }).then(function () {
             PFA.toast('Ingeschakeld; PVE Fleet controleert nu de containers'); setTimeout(load, 800);
           });
         } });
@@ -270,6 +275,12 @@
     }
     var x = data.guests[b.getAttribute('data-k')];
     if (!x) return;
+    if (a === 'ssh') {
+      var ipsOf = function (y) { return y.ips && y.ips.length ? y.ips : (y.ip ? [y.ip] : []); };
+      if (ipsOf(x).length) return PFA.ssh(g(x), ipsOf(x), x.pm);
+      // het IP-adres komt later binnen dan de uitslag: even vers ophalen voor we 'onbekend' zeggen
+      return PF.getJSON('/api/guest-updates').then(function (d) { var y = d.guests[b.getAttribute('data-k')] || x; PFA.ssh(g(y), ipsOf(y), y.pm); }, function () { PFA.ssh(g(x), [], x.pm); });
+    }
     var m = mainApp(x);
     var after = function () { PF.postJSON('/api/guest-updates/' + encodeURIComponent(x.server) + '/check').then(function () { setTimeout(load, 1500); }, function () {}); };
     if (a === 'os') PFA.guestUpdate(g(x), 'os', { pm: x.pm, count: x.count, security: x.security }, after);

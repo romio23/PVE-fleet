@@ -21,6 +21,7 @@ import time
 import requests
 from flask import Blueprint, abort, current_app, g, jsonify, request
 
+from . import vmupdates
 from .pve import PveError, q
 
 log = logging.getLogger(__name__)
@@ -349,6 +350,9 @@ def check_server(app, server):
     online = {n["name"] for n in grp["nodes"] if n["status"] == "online"}
     names = {x["vmid"]: x for x in grp["guests"] if x["type"] == "lxc"}
     total = sum(1 for x in names.values() if x["status"] == "running" and x["node"] in online)
+    want_vms = bool(st.get("vms"))
+    vms = [x for x in grp["guests"] if x["type"] == "qemu" and x["status"] == "running" and x["node"] in online] if want_vms else []
+    total += len(vms)
     prog = {"total": total, "done": 0, "current": None, "phase": "containers", "started": time.time()}
     store.progress[server] = prog
 
@@ -401,19 +405,63 @@ def check_server(app, server):
                 pass
             override = store.data["repos"].get("{}/{}".format(server, vmid))
             gres["slug"] = slug
+            gres["type"] = "lxc"
             gres["node"] = n["name"]
             gres["checked"] = time.time()
             gres["apps"] = describe_apps(gres["apps"], slug, override, token, demo)
             res["guests"][str(vmid)] = gres
         prog["phase"] = "containers"
-    # gestopte containers: laatste bekende uitslag bewaren (gemarkeerd als oud)
+    if vms:
+        _check_vms(c, store, server, vms, res, prog, token, demo)
+    # gestopte containers (en VM's, als die gecontroleerd worden): laatste bekende uitslag bewaren (gemarkeerd als oud)
     for vmid, old in prev.items():
-        if vmid not in res["guests"] and any(x["vmid"] == int(vmid) and x["type"] == "lxc" for x in grp["guests"]):
+        if vmid not in res["guests"] and any(x["vmid"] == int(vmid) and (x["type"] == "lxc" or (want_vms and x["type"] == "qemu"))
+                                             for x in grp["guests"]):
             old = dict(old, stale=True)
             res["guests"][vmid] = old
     with store.lock:
         store.data["results"][server] = res
         store.save()
+
+
+def _check_vms(c, store, server, vms, res, prog, token, demo):
+    """Draaiende VM's controleren via de guest agent (alleen lezen). Een paar tegelijk, de rest wacht."""
+    from concurrent.futures import ThreadPoolExecutor
+    from .pve import PvePermissionError
+    inner = vmupdates.inner_script(CHECK_SH)
+    prog["phase"] = "vms"
+    perm = []
+    names = {x["vmid"]: x for x in vms}
+
+    def one(x):
+        if perm:
+            return x, None
+        prog["current"] = {"vmid": x["vmid"], "name": x.get("name") or str(x["vmid"]), "node": x["node"]}
+        try:
+            return x, vmupdates.check_vm(c, x["node"], x["vmid"], inner, parse_output, sleep=(lambda s: time.sleep(0.05)) if demo else time.sleep)
+        except PvePermissionError as e:
+            perm.append(str(e))
+            return x, None
+        except Exception as e:  # noqa: BLE001
+            log.exception("VM-controle %s/%s", server, x["vmid"])
+            return x, {"vmid": x["vmid"], "apps": {}, "pm": None, "count": None, "security": None, "os": None, "error": str(e)[:160]}
+        finally:
+            prog["done"] += 1
+            prog["current"] = None
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        for x, gres in pool.map(one, vms):
+            if not gres:
+                continue
+            override = store.data["repos"].get("{}/{}".format(server, x["vmid"]))
+            gres["slug"] = None
+            gres["type"] = "qemu"
+            gres["node"] = x["node"]
+            gres["checked"] = time.time()
+            gres["apps"] = describe_apps(gres["apps"], None, override, token, demo)
+            res["guests"][str(x["vmid"])] = gres
+    if perm:
+        res["vm_error"] = "geen recht om de guest agent te gebruiken"
+    prog["phase"] = "containers"
 
 
 def _run_bg(app, server):
@@ -580,7 +628,8 @@ def api_list():
         servers[name] = {"enabled": bool(st.get("enabled")), "checking": checking,
                          "progress": dict(store.progress[name], now=time.time()) if checking and name in store.progress else None,
                          "checked": res.get("checked"), "nodes": res.get("nodes") or {}, "errors": errors,
-                         "group": grp.get("name", name), "kind": grp.get("kind")}
+                         "group": grp.get("name", name), "kind": grp.get("kind"), "vms": bool(st.get("vms")),
+                         "vm_error": res.get("vm_error")}
     guests = {}
     for name, res in store.data["results"].items():
         grp = col.group(name)
@@ -591,7 +640,7 @@ def api_list():
             x = names.get(int(vmid))
             if not x:
                 continue
-            guests["{}/{}".format(name, vmid)] = dict(gres, server=name, name=x["name"], status=x["status"], node=x["node"],
+            guests["{}/{}".format(name, vmid)] = dict(gres, server=name, name=x["name"], status=x["status"], node=x["node"], type=x["type"], ip=x.get("ip"), ips=x.get("ips") or [],
                                                    repo_override=store.data["repos"].get("{}/{}".format(name, vmid)))
     sc = schedule(col, store)
     lasts = [store.result(n).get("checked") or 0 for n in servers if servers[n]["enabled"]]
@@ -646,6 +695,7 @@ def api_settings(server):
     with store.lock:
         st = dict(store.settings(server))
         st["enabled"] = bool(body.get("enabled", True))
+        st["vms"] = bool(body.get("vms", st.get("vms", False)))
         try:
             st["port"] = max(1, min(65535, int(body.get("port") or st.get("port") or 22)))
         except ValueError:

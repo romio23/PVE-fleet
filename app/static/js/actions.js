@@ -460,6 +460,68 @@ var PFA = (function () {
     });
   }
 
-  return { guestUpdate: guestUpdate, toast: toast, modal: modal, run: run, track: track, power: power, snapshot: snapshot, rollback: rollback,
+  // SSH naar een VM: een browser kan zelf geen SSH starten. We tonen het commando (om te kopiëren) en een
+  // ssh://-link voor wie een SSH-programma als standaard heeft ingesteld (Terminal op macOS, Windows Terminal).
+  function sshOk(ip) { return typeof ip === 'string' && /^[0-9A-Fa-f:.]{2,45}$/.test(ip); }   // het adres komt van de gast zelf
+  function sshUser(v) { return String(v || '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 32); }
+  function sshCmd(user, ip) { return 'ssh ' + (user ? user + '@' : '') + ip; }
+  function sshUrl(user, ip) { return 'ssh://' + (user ? user + '@' : '') + (ip.indexOf(':') >= 0 ? '[' + ip + ']' : ip); }
+  function ssh(g, ips, pm) {
+    var list = (ips || []).filter(sshOk);
+    var saved = '';
+    try { saved = sshUser(localStorage.getItem('pvef_ssh_user')); } catch (x) { /* niets */ }
+    if (!list.length) {
+      return modal({ title: 'SSH naar ' + g.name, cancelLabel: 'Sluiten',
+        body: '<p style="margin:0">PVE Fleet kent geen IP-adres van deze VM. Het adres komt van de QEMU guest agent: staat die aan en draait hij in de VM? Daarna verschijnt het adres vanzelf.</p>' });
+    }
+    var body = '<p style="margin:0 0 10px;line-height:1.55">Een browser kan zelf geen SSH-verbinding starten. Plak dit commando in een terminal op je computer' +
+      ' (PowerShell, Terminal, ...).</p>' +
+      (list.length > 1 ? '<label class="field" for="ssh-ip">IP-adres<select class="input mono" id="ssh-ip">' + list.map(function (i) { return '<option>' + e(i) + '</option>'; }).join('') + '</select></label>' : '') +
+      '<label class="field" for="ssh-user" style="margin-top:8px">Gebruikersnaam <span class="hint">leeg = jouw gebruikersnaam op je computer</span>' +
+      '<input class="input mono" id="ssh-user" value="' + e(saved) + '" maxlength="32" autocomplete="off" autocapitalize="none" placeholder="bijv. root"></label>' +
+      '<pre class="log" id="ssh-cmd" style="user-select:all;margin:10px 0 6px"></pre>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn ghost" data-sshcopy="ssh-cmd">Kopiëren</button>' +
+      '<a class="btn ghost" id="ssh-link" href="#" rel="noopener">Openen in je SSH-programma</a></div>' +
+      '<p class="small muted" style="margin:8px 0 0">De link werkt alleen als je computer een programma voor ssh:// heeft ingesteld.</p>' +
+      (pm === 'apt' ? '<h3 class="small-title" style="margin:14px 0 6px">Daarna bijwerken in de VM</h3><pre class="log" id="ssh-upd" style="user-select:all;margin:0 0 6px"></pre>' +
+        '<button type="button" class="btn ghost" data-sshcopy="ssh-upd">Kopiëren</button>' +
+        '<div id="ssh-su"><p class="small muted" style="margin:10px 0 6px">Staat sudo niet op de VM (&ldquo;sudo: opdracht niet gevonden&rdquo;)? Gebruik dan dit; het vraagt het wachtwoord van root.</p>' +
+        '<pre class="log" id="ssh-upd2" style="user-select:all;margin:0 0 6px"></pre><button type="button" class="btn ghost" data-sshcopy="ssh-upd2">Kopiëren</button></div>' : '');
+    var p = modal({ title: 'SSH naar ' + g.name, wide: true, cancelLabel: 'Sluiten', body: body });
+    function refresh() {
+      var u = sshUser(document.getElementById('ssh-user').value), sel = document.getElementById('ssh-ip');
+      var ip = sel ? sel.value : list[0];
+      document.getElementById('ssh-cmd').textContent = sshCmd(u, ip);
+      document.getElementById('ssh-link').setAttribute('href', sshUrl(u, ip));
+      var upd = document.getElementById('ssh-upd');
+      if (upd) {
+        var core = 'apt update && apt full-upgrade';
+        upd.textContent = u === 'root' ? core : 'sudo ' + core.replace(' && ', ' && sudo ');
+        document.getElementById('ssh-upd2').textContent = "su -c '" + core + "'";
+        document.getElementById('ssh-su').style.display = u === 'root' ? 'none' : '';
+      }
+    }
+    var box = document.getElementById('ssh-user');
+    if (box) {
+      refresh();
+      box.addEventListener('input', function () { try { localStorage.setItem('pvef_ssh_user', sshUser(box.value)); } catch (x) { /* niets */ } refresh(); });
+      var sel = document.getElementById('ssh-ip');
+      if (sel) sel.addEventListener('change', refresh);
+    }
+    return p;
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-sshcopy]') : null;
+    if (!b) return;
+    var text = document.getElementById(b.getAttribute('data-sshcopy')).textContent;
+    var done = function (ok) { b.textContent = ok ? 'Gekopieerd ✓' : 'Selecteer en kopieer met Ctrl+C'; setTimeout(function () { b.textContent = 'Kopiëren'; }, 2500); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); }); return; }
+    var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (x) { ok = false; }
+    document.body.removeChild(ta); done(ok);
+  });
+
+  return { guestUpdate: guestUpdate, ssh: ssh, toast: toast, modal: modal, run: run, track: track, power: power, snapshot: snapshot, rollback: rollback,
     delSnapshot: delSnapshot, backup: backup, migrate: migrate, nodePower: nodePower, gname: gname };
 })();
