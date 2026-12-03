@@ -33,6 +33,9 @@ servers:
     token_id: "dashboard@pve!fleet"
     token_secret: "00000000-0000-0000-0000-000000000000"
     verify_ssl: false        # true if you have a valid certificate
+    # With a self-signed certificate (the Proxmox default) pin it instead of trusting every certificate.
+    # Value: SHA-256 fingerprint from Proxmox (Node > Certificates, or `pvenode cert info`).
+    # fingerprint: "AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99:AA:BB:CC:DD:EE:FF:00:11:22:33:44:55:66:77:88:99"
     # Wake-on-LAN: Proxmox wakes cluster nodes itself if the MAC address is set on the node
     # (pvenode config set -wakeonlan <MAC>). Prefer the dashboard itself? Put them here:
     # wol: { pve-01: "AA:BB:CC:DD:EE:01", pve-02: "AA:BB:CC:DD:EE:02" }

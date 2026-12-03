@@ -25,6 +25,7 @@ KIOSK_COOKIE = "pvef_kiosk"
 PIN_RE = re.compile(r"^\d{4,6}$")
 login_limiter = Limiter(5)
 pair_limiter = Limiter(5)
+setup_limiter = Limiter(5)
 PAIR_CODES = {}   # code -> (naam, verloopt)
 PAIR_TOKENS = {}  # eenmalige sleutel uit de QR-code -> code
 
@@ -41,8 +42,23 @@ def _ip():
     return request.remote_addr or "?"
 
 
+_PROXY_HEADERS = ("X-Forwarded-For", "X-Forwarded-Host", "X-Real-IP", "Forwarded", "Via")
+_LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]")
+
+
 def _is_local():
-    return _ip() in ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+    """True only for a browser on this computer itself: loopback peer, no proxy headers and a
+    localhost Host. A reverse proxy on the same machine also connects from 127.0.0.1, so without
+    these extra checks every visitor behind it would count as 'this computer'."""
+    if _ip() not in ("127.0.0.1", "::1", "::ffff:127.0.0.1"):
+        return False
+    if any(request.headers.get(h) for h in _PROXY_HEADERS):
+        return False
+    host = (request.host or "").lower()
+    hostname = host if host.endswith("]") else host.rsplit(":", 1)[0] if ":" in host else host
+    if host.startswith("[") and "]:" in host:
+        hostname = host.rsplit(":", 1)[0]
+    return hostname in _LOCAL_HOSTS
 
 
 def _safe_next(target):
@@ -58,7 +74,8 @@ def resolve_identity():
     """Bepaal wie er kijkt: g.scope ('admin' / 'kiosk' / None), g.who, g.client_key."""
     st = store()
     g.scope, g.who, g.client_key, g.device = None, None, None, None
-    if session.get("user") and session.get("user") == st.admin_username() and session.get("stamp") == st.admin_stamp():
+    if (session.get("user") and session.get("user") == st.admin_username() and session.get("stamp") == st.admin_stamp()
+            and st.check_session(session.get("sid"))):
         if "kid" not in session:
             session["kid"] = secrets.token_hex(6)
         g.scope, g.who, g.client_key = "admin", session["user"], "admin:" + session["kid"]
@@ -73,6 +90,11 @@ def resolve_identity():
 
 
 def install(app):
+    first = app.extensions["settings"]
+    if not first.has_admin():
+        log.warning("PVE Fleet is nog niet ingesteld. Setupcode: %s (ook in %s). "
+                    "Vanaf een browser op deze computer is de code niet nodig.", first.ensure_setup_code(), first.setup_code_path)
+
     @app.before_request
     def _gate():
         path = request.path
@@ -111,9 +133,24 @@ def setup():
     if st.has_admin():
         return redirect("/")
     error, form = None, {"username": "admin"}
+    needs_code = not _is_local()      # a browser on this computer itself may set up without the code
+    if needs_code:
+        st.ensure_setup_code()
     if request.method == "POST":
         form = request.form
         user = (form.get("username") or "").strip()
+        wait = setup_limiter.locked_for(_ip()) if needs_code else 0
+        if wait:
+            return render_template("setup.html", error="Te veel pogingen. Probeer het over {} seconden opnieuw.".format(int(wait) + 1),
+                                   form=form, needs_code=needs_code)
+        if needs_code and not st.check_setup_code(form.get("setup_code")):
+            setup_limiter.fail(_ip(), 300)
+            log.warning("setup met onjuiste code vanaf %s", _ip())
+            return render_template("setup.html", form=form, needs_code=needs_code,
+                                   error="De setupcode klopt niet. Je vindt de code in de console of het log van PVE Fleet, "
+                                         "of in het bestand data/setup-code.txt.")
+        if needs_code:
+            setup_limiter.reset(_ip())
         pw, pw2 = form.get("password") or "", form.get("password2") or ""
         pin, pin2 = form.get("pin") or "", form.get("pin2") or ""
         if not re.match(r"^[A-Za-z0-9._-]{2,32}$", user):
@@ -129,12 +166,14 @@ def setup():
         else:
             st.set_admin(user, pw)
             st.set_pin(pin)
+            st.clear_setup_code()
             session.clear()
             session.permanent = True
             session["user"], session["stamp"] = user, st.admin_stamp()
+            session["sid"] = st.new_session(remember=True)
             log.info("beheerder '%s' aangemaakt", user)
             return redirect("/")
-    return render_template("setup.html", error=error, form=form)
+    return render_template("setup.html", error=error, form=form, needs_code=needs_code)
 
 
 @bp.route("/login", methods=["GET", "POST"])
@@ -151,8 +190,10 @@ def login():
         elif st.check_admin(request.form.get("username", ""), request.form.get("password", "")):
             login_limiter.reset(_ip())
             session.clear()
-            session.permanent = bool(request.form.get("remember"))
+            remember = bool(request.form.get("remember"))
+            session.permanent = remember
             session["user"], session["stamp"] = st.admin_username(), st.admin_stamp()
+            session["sid"] = st.new_session(remember=remember)
             return redirect(nxt)
         else:
             left, locked = login_limiter.fail(_ip(), 60)
@@ -161,8 +202,16 @@ def login():
     return render_template("login.html", error=error, next=nxt)
 
 
-@bp.route("/logout")
+@bp.route("/logout", methods=["GET", "POST"])
 def logout():
+    # Only a POST from this dashboard logs out. A GET (a link or <img> on another site) must not,
+    # because logging out also ends every Proxmox root session of the console.
+    if request.method != "POST":
+        return redirect("/")
+    origin = request.headers.get("Origin")
+    if origin and urlparse(origin).netloc != request.host:   # browsers without Sec-Fetch-Site
+        return jsonify({"error": "request from another site refused"}), 403
+    store().end_session(session.get("sid"))     # revoked on the server: a copied cookie is dead too
     session.clear()
     from . import rootsession
     rootsession.end()          # uitloggen beëindigt ook alle root-sessies van de console
@@ -258,6 +307,8 @@ def api_settings_password():
         return jsonify({"error": "De nieuwe wachtwoorden zijn niet gelijk."}), 400
     st.set_admin(st.admin_username(), new)
     session["stamp"] = st.admin_stamp()
+    st.end_all_sessions()                       # every other device has to log in again
+    session["sid"] = st.new_session(remember=session.permanent)
     return jsonify({"ok": True})
 
 

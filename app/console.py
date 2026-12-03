@@ -21,7 +21,7 @@ import websocket   # websocket-client
 from flask import Blueprint, current_app, g, jsonify, request
 from flask_sock import Sock
 
-from . import rootsession
+from . import rootsession, tlspin
 from .pve import PveError, PvePermissionError, q
 from .settings import Limiter
 
@@ -140,7 +140,7 @@ def api_console_start():
         srv = col.server_cfg(server) or {}
         sess.update({"proto": "term", "port": res.get("port"), "ticket": res.get("ticket"), "user": res.get("user") or rs["user"],
                      "ws_path": "/api2/json" + base + "/vncwebsocket", "host": rs.get("host") or c.active_host,
-                     "api_port": srv.get("port", 8006), "verify_ssl": srv.get("verify_ssl", False),
+                     "api_port": srv.get("port", 8006), "verify_ssl": srv.get("verify_ssl", False), "pin": srv.get("fingerprint"),
                      "header": "Cookie: " + rootsession.cookie(rs)})
         if not sess["port"] or not sess["ticket"]:
             return jsonify({"error": "Proxmox gaf geen console terug"}), 502
@@ -162,7 +162,7 @@ def api_console_start():
         srv = col.server_cfg(server) or {}
         sess.update({"port": res.get("port"), "ticket": res.get("ticket"), "user": res.get("user"),
                      "ws_path": "/api2/json" + base + "/vncwebsocket", "host": c.active_host,
-                     "api_port": srv.get("port", 8006), "verify_ssl": srv.get("verify_ssl", False),
+                     "api_port": srv.get("port", 8006), "verify_ssl": srv.get("verify_ssl", False), "pin": srv.get("fingerprint"),
                      "header": "Authorization: PVEAPIToken={}={}".format(srv.get("token_id"), srv.get("token_secret"))})
         if not sess["port"] or not sess["ticket"]:
             return jsonify({"error": "Proxmox gaf geen console terug"}), 502
@@ -240,6 +240,16 @@ def _origin_ok():
 def _upstream(sess):
     url = "wss://{}:{}{}?port={}&vncticket={}".format(sess["host"], sess["api_port"], sess["ws_path"],
                                                       sess["port"], quote(sess["ticket"], safe=""))
+    pin = sess.get("pin")
+    if pin:
+        # Verified first, so the token / ticket header is never sent to a server with another certificate.
+        pre = tlspin.connect_socket(sess["host"], int(sess["api_port"]), pin, timeout=10)
+        try:
+            return websocket.create_connection(url, header=[sess["header"]], socket=pre,
+                                               timeout=10, subprotocols=["binary"], enable_multithread=True)
+        except Exception:
+            pre.close()
+            raise
     sslopt = {} if sess["verify_ssl"] else {"cert_reqs": ssl.CERT_NONE, "check_hostname": False}
     return websocket.create_connection(url, header=[sess["header"]], sslopt=sslopt,
                                        timeout=10, subprotocols=["binary"], enable_multithread=True)

@@ -35,12 +35,15 @@
       <div class="menu">
         <a href="/settings">Instellingen</a>
         <a href="/servers">Servers &amp; verbinding</a>
-        <a href="/logout">Uitloggen</a>
+        <form method="post" action="/logout"><button type="submit">Uitloggen</button></form>
       </div>
     </details>
     {% endif %}
   </div>
 </header>
+{% if user %}<div id="ssh-trust" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/sshtrust.js') }}?v={{ version }}"></script>
+{% endif %}
 {% block body %}{% endblock %}
 <footer class="footer">PVE Fleet v{{ version }}</footer>
 </body>

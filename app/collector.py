@@ -135,7 +135,8 @@ class Collector:
                 clients[s["name"]] = FakeClient(s["name"])
             else:
                 clients[s["name"]] = PveClient(s["hosts"], s["token_id"], s["token_secret"],
-                                               port=s["port"], verify_ssl=s["verify_ssl"])
+                                               port=s["port"], verify_ssl=s["verify_ssl"],
+                                               fingerprint=s.get("fingerprint"))
         return clients
 
     def reconfigure(self, new_cfg):
@@ -309,6 +310,7 @@ class Collector:
         row["ips"] = hit["ips"] if hit else []
         row["ip"] = row["ips"][0] if row["ips"] else None
         row["ip_src"] = hit["src"] if hit else None
+        row["agent"] = hit.get("agent") if hit else None     # QEMU guest agent: ok / off / noresp / perm (alleen draaiende VM's)
         return row
 
     def _schedule_ips(self, server, c, guests):
@@ -330,8 +332,9 @@ class Collector:
 
     def _fetch_ip(self, c, key, node, running):
         try:
-            ips, src, _err = guestip.lookup(c, node, key[1], key[2], running)
-            self.guest_ips[key] = {"ips": ips, "src": src, "checked": time.time(), "running": running, "node": node}
+            ips, src, err = guestip.lookup(c, node, key[1], key[2], running)
+            agent = guestip.agent_state(err, src) if running and key[1] == "qemu" else None
+            self.guest_ips[key] = {"ips": ips, "src": src, "checked": time.time(), "running": running, "node": node, "agent": agent}
         except Exception as e:  # pragma: no cover
             log.debug("ip %s: %s", key, e)
         finally:

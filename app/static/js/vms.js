@@ -7,15 +7,27 @@
   var data = null, sel = {};
   var $ = function (id) { return document.getElementById(id); };
   $('q').value = st.q;
+  var AGENT = {
+    ok: ['✓ aan', 'c-ok', 'De guest agent antwoordt'],
+    off: ['uit', 'c-warn', 'De guest agent staat uit: zet hem aan bij VM › Opties › QEMU Guest Agent'],
+    noresp: ['geen reactie', 'c-warn', 'De guest agent staat aan, maar antwoordt niet: draait qemu-guest-agent in de VM?'],
+    perm: ['geen recht', 'c-warn', 'Het token mag de guest agent niet vragen (VM.GuestAgent.Audit of VM.Monitor)']
+  };
+  function agentCell(v) {
+    if (v.type !== 'qemu' || v.status !== 'running' || !v.agent || !AGENT[v.agent]) return '<span class="muted">—</span>';
+    var a = AGENT[v.agent];
+    return '<span class="' + a[1] + ' small" title="' + e(a[2]) + '">' + a[0] + '</span>';
+  }
   function k(v) { return v.server + '|' + v.type + '|' + v.vmid; }
   function gobj(v) { return { server: v.server, node: v.node, type: v.type, vmid: v.vmid, name: v.name, status: v.status }; }
-  function hasUpd(v) { return !!(v.upd && ((v.upd.count || 0) > 0 || v.upd.app_update)); }
+  function hasUpd(v) { return !!(v.upd && ((v.upd.count || 0) > 0 || v.upd.app_update || v.upd.docker)); }
   function updCell(v) {
     var u = v.upd;
     if (!u) return '<span class="muted small" title="' + (v.type === 'qemu' ? 'VM\'s worden nog niet gecontroleerd' : 'Nog niet gecontroleerd (Updates › Updates in VM\'s & containers)') + '">—</span>';
     var parts = [];
     if (u.count) parts.push('<span class="c-' + (u.security ? 'crit' : 'warn') + '" title="' + u.count + ' pakketupdates' + (u.security ? ', ' + u.security + ' security' : '') + '">' + u.count + (u.security ? ' (' + u.security + ' sec.)' : '') + '</span>');
     if (u.app_update) parts.push('<span class="pill c-info" style="border-color:currentColor;padding:1px 7px;font-size:11.5px" title="' + PF.esc(u.app + ' ' + (u.app_installed || '') + ' → ' + (u.app_latest || '')) + '">' + PF.esc(u.app) + ' ↑</span>');
+    if (u.docker) parts.push('<span class="pill c-info" style="border-color:currentColor;padding:1px 7px;font-size:11.5px" title="Nieuwere Docker-image beschikbaar">Docker ↑' + u.docker + '</span>');
     if (!parts.length) parts.push('<span class="c-ok small">✓</span>');
     return parts.join(' ') + (u.stale ? ' <span class="small muted" title="Gestopt; laatst bekende uitslag">·</span>' : '');
   }
@@ -41,6 +53,7 @@
       case 'vmid': return v.vmid;
       case 'status': return v.status;
       case 'ip': return v.ip || null;
+      case 'agent': return v.agent ? ({ ok: 0, noresp: 1, off: 2, perm: 3 }[v.agent]) : null;
       case 'upd': return v.upd ? (v.upd.count || 0) + (v.upd.app_update ? 1000 : 0) : null;
       case 'node': return v.group + ' ' + v.node;
       case 'cpu': return v.status === 'running' ? v.cpu : null;
@@ -98,6 +111,7 @@
         '<td><span class="typebadge">' + (v.type === 'qemu' ? 'VM' : 'CT') + '</span></td>' +
         '<td>' + PF.dotStatus(v.status) + PF.seenNote(v) + '</td>' +
         '<td>' + PF.ipCell(v.ips, v.ip_src) + '</td>' +
+        '<td>' + agentCell(v) + '</td>' +
         '<td class="mono small">' + updCell(v) + '</td>' +
         '<td><a class="mono" href="' + PF.nodeUrl(v.server, v.node) + '">' + e(v.node) + '</a>' + (v.kind === 'cluster' ? ' <span class="small muted">' + e(v.group) + '</span>' : '') + '</td>' +
         '<td class="mono">' + (on ? PF.pct(v.cpu) : '—') + '</td>' +
@@ -107,7 +121,7 @@
           '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + (on ? '<path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"></path>' : '<path d="M7 5l12 7-12 7z"></path>') + '</svg></button>' : '') +
         (v.type === 'qemu' && on && v.reachable ? '<button type="button" class="btn ghost" data-ssh="' + e(k(v)) + '" title="Toon het SSH-commando voor deze VM" aria-label="SSH: ' + e(v.name) + '">SSH</button>' : '') +
         '<a class="btn ghost" href="' + url + '">Details</a></div></td></tr>';
-    }).join('') : '<tr><td colspan="12"><div class="empty">' + (data.vms.length ? 'Geen VM\'s of containers die bij dit filter passen.' : 'Nog geen VM\'s of containers gevonden.') + '</div></td></tr>';
+    }).join('') : '<tr><td colspan="13"><div class="empty">' + (data.vms.length ? 'Geen VM\'s of containers die bij dit filter passen.' : 'Nog geen VM\'s of containers gevonden.') + '</div></td></tr>';
   }
   function set(key_, v) { st[key_] = v; PL.save(st, DEF); render(); }
   $('q').addEventListener('input', function () { set('q', this.value.trim()); });

@@ -47,7 +47,7 @@ SNAP_PREFIX = "pvefleet-"
 MAX_UPLOAD = 1024 * 1024 * 1024
 
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,39}$")
-GH_RE = re.compile(r"^[A-Za-z0-9_.-]{1,39}/[A-Za-z0-9_.-]{1,100}$")
+GH_RE = re.compile(r"^(?!\.+/)[A-Za-z0-9_.-]{1,39}/(?!\.+$)[A-Za-z0-9_.-]{1,100}$")
 REF_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/+-]{0,99}$")
 VERSION_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,39}$")
 DIR_RE = re.compile(r"^/(opt|srv|var/www|home)(/[A-Za-z0-9._-]+)+$")
@@ -456,18 +456,20 @@ def build_release(zip_path, prefix, manifest, out_path):
 # ------------------------------------------------------------------ SSH
 def _connect(store, host, port, user):
     import paramiko
-    from .guestupdates import _TofuPolicy
+    from . import sshtrust
     priv, _ = ensure_key(store)
     kh = os.path.join(store.ssh_dir, "known_hosts")
     if not os.path.exists(kh):
         open(kh, "a").close()
     cl = paramiko.SSHClient()
     cl.load_host_keys(kh)
-    pol = _TofuPolicy(kh)
-    cl.set_missing_host_key_policy(type("P", (paramiko.MissingHostKeyPolicy,), {"missing_host_key": lambda s, c, h, k: pol.missing_host_key(c, h, k)})())
+    cl.set_missing_host_key_policy(sshtrust.RefusePolicy())
     try:
         cl.connect(host, port=port, username=user, pkey=paramiko.Ed25519Key.from_private_key_file(priv),
                    timeout=8, banner_timeout=10, auth_timeout=10, allow_agent=False, look_for_keys=False)
+    except sshtrust.HostKeyUnknown:
+        cl.close()
+        raise
     except paramiko.BadHostKeyException:
         cl.close()
         raise PveError("de SSH-hostsleutel van {} is veranderd. Verwijder de regel voor {} uit data/ssh/known_hosts.".format(host, host))

@@ -423,12 +423,25 @@ class Notifier:
                     continue
                 k = "ct:{}:{}".format(srv, x["vmid"])
                 cnt = int(s.get("count") or 0)
-                if cnt > 0 or s.get("app_update"):
+                if cnt > 0 or s.get("app_update") or s.get("docker"):
                     upd[k] = {"label": "{} {}{}".format(self.t("vm" if x.get("type") == "qemu" else "ct"), x["vmid"], " " + x["name"] if x.get("name") else ""),
-                              "count": cnt, "security": int(s.get("security") or 0), "app": bool(s.get("app_update")),
+                              "count": cnt, "security": int(s.get("security") or 0), "app": bool(s.get("app_update") or s.get("docker")),
                               "latest": str(s.get("app_latest") or "") if s.get("app_update") else ""}
                 else:
                     zu.add(k)
+        # een nieuwe versie van PVE Fleet zelf (uit de onthouden uitkomst; vers ophalen gebeurt op de achtergrond)
+        try:
+            from . import selfupdate
+            mc = getattr(self, "main_cfg", None)
+            if mc is not None:
+                selfupdate.refresh_async(mc)
+                su = selfupdate.status(mc, fetch=False)
+                if su["newer"]:
+                    upd["app:pvefleet"] = {"label": "PVE Fleet", "count": 0, "security": 0, "app": True, "latest": su["latest"]}
+                elif su["enabled"] and su["latest"]:
+                    zu.add("app:pvefleet")
+        except Exception:  # noqa: BLE001
+            log.exception("check for new PVE Fleet version")
         return upd, reb, zu, zr
 
     def _updates_text(self, items):

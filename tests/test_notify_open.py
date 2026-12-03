@@ -65,7 +65,7 @@ n.observe(snap([grp(103, 100)])); t("... but the next version is", len(sent()) =
 c = app.test_client(); H_ = {"X-PVEF": "1"}
 t("needs login", c.post("/api/notify/summary", json={}, headers=H_).status_code in (401, 403))
 with c.session_transaction() as sess:
-    sess["user"] = "admin"; sess["stamp"] = store.admin_stamp()
+    sess["user"] = "admin"; sess["stamp"] = store.admin_stamp(); sess["sid"] = store.new_session()
 r = c.post("/api/notify/summary", json={}, headers=H_)
 t("endpoint answers (demo cluster has no real snapshot)", r.status_code == 200 and "ok" in r.get_json())
 t("page offers the button", b"notifications.js" in c.get("/notifications").data)

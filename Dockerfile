@@ -3,7 +3,9 @@ FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PVEF_DATA=/data
+    PVEF_DATA=/data \
+    PIP_ROOT_USER_ACTION=ignore \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 # tzdata: zodat TZ=Europe/Amsterdam (docker-compose.yml) ook binnen de container de lokale tijd geeft
 RUN apt-get update && apt-get install -y --no-install-recommends tzdata && rm -rf /var/lib/apt/lists/*

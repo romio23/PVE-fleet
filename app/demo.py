@@ -228,7 +228,7 @@ def wake(server, node):
 DEMO_VM_UPDATES = {
     102: ("ubuntu", "Ubuntu 24.04.3 LTS", "apt", 6, 2, {}),
     101: ("debian", "Debian GNU/Linux 12 (bookworm)", "apt", 3, 0, {}),
-    110: ("debian", "Debian GNU/Linux 12 (bookworm)", "apt", 14, 5, {}),
+    110: ("debian", "Debian GNU/Linux 12 (bookworm)", "apt", 14, 5, {"routeplanner": "1.2.0"}),
     140: ("debian", "Debian GNU/Linux 13 (trixie)", "apt", 0, 0, {}),
     142: ("debian", "Debian GNU/Linux 12 (bookworm)", "apt", 1, 0, {}),
     203: ("ubuntu", "Ubuntu 22.04.5 LTS", "apt", 9, 3, {}),
@@ -252,7 +252,27 @@ DEMO_CT_UPDATES = {
     201: ("apt", 5, 2, "Debian GNU/Linux 12 (bookworm)", {"vaultwarden": "1.34.3", "vaultwarden_webvault": "v2025.7.0"}),
 }
 DEMO_LATEST = {"go-gitea/gitea": "v1.24.6", "paperless-ngx/paperless-ngx": "v2.14.7", "dani-garcia/vaultwarden": "1.34.3",
-               "dani-garcia/bw_web_builds": "v2025.9.1"}
+               "dani-garcia/bw_web_builds": "v2025.9.1", "romio23/routeplanner": "v1.3.0"}
+# Docker-images in gasten (demo): (image, lokale digest). De nieuwste digests staan in DEMO_DOCKER_LATEST.
+_D = lambda c: "sha256:" + c * 64
+DEMO_DOCKER = {
+    110: [("romio23/routeplanner:latest", _D("a")), ("postgres:16", _D("b")), ("ghcr.io/immich-app/immich-server:release", _D("c"))],
+    101: [("nginx:1.27", _D("d"))],
+    201: [("lscr.io/linuxserver/sonarr:latest", _D("e")), ("custom/inhouse:1", None)],
+}
+DEMO_DOCKER_LATEST = {
+    "docker.io/romio23/routeplanner:latest": _D("9"),
+    "docker.io/library/postgres:16": _D("b"),
+    "ghcr.io/immich-app/immich-server:release": _D("c"),
+    "docker.io/library/nginx:1.27": _D("d"),
+    "ghcr.io/linuxserver/sonarr:latest": _D("8"),
+}
+
+
+def _dock_lines(vmid):
+    return ["dock {}|{}".format(i, d or "") for i, d in DEMO_DOCKER.get(vmid, [])]
+
+
 DEMO_SLUG = {130: "gitea", 141: "paperless-ngx", 201: "vaultwarden"}
 
 
@@ -679,7 +699,7 @@ class FakeClient:
         with _lock:
             if _node_down(node):
                 raise PveError("SSH naar {} mislukt: time-out (demo)".format(node))
-            lines = ["PVEFLEET 1 " + node]
+            lines = ["PVEFLEET 1 {} script=3".format(node)]
             for vmid, st in sorted(STATE["guests"].items()):
                 if st["node"] != node or not st["running"] or INFO[vmid]["kind"] != "lxc":
                     continue
@@ -688,6 +708,7 @@ class FakeClient:
                     n, sec = 0, 0
                 lines += ["CT {}".format(vmid), "pm={} n={} sec={}".format(pm, n, sec), "os=" + os_]
                 lines += ["app {}={}".format(k, v) for k, v in apps.items()]
+                lines += _dock_lines(vmid)
                 lines.append("END")
             lines.append("DONE")
             return "\n".join(lines) + "\n"
@@ -766,6 +787,7 @@ class FakeClient:
             oid, pretty, pm, n, sec, apps = DEMO_VM_UPDATES.get(vmid, ("debian", "Debian GNU/Linux 12 (bookworm)", "apt", 0, 0, {}))
             out = "pm={} n={} sec={}\nos={}\n".format(pm or "none", -1 if n is None else n, sec or 0, pretty)
             out += "".join("app {}={}\n".format(k, v) for k, v in apps.items())
+            out += "".join(l + "\n" for l in _dock_lines(vmid))
             STATE.setdefault("vm_exec", {})[vmid] = {"polls": 0, "out": out}
             return {"pid": 4000 + vmid}
         m = re.match(r"^status/(start|shutdown|stop|reboot)$", rest)

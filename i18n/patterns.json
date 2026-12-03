@@ -1073,5 +1073,45 @@
 "^script gaf geen uitslag \\(exitcode (.+)\\)$",
 "",
 "script gave no result (exit code $1)"
+],
+[
+"^PVE Fleet (\\S+) is beschikbaar \\(jij hebt (\\S+)\\)\\. Update met sh update\\.sh \\(op de Synology: sudo sh update\\.sh\\)\\.$",
+"",
+"PVE Fleet $1 is available (you have $2). Update with sh update.sh (on the Synology: sudo sh update.sh)."
+],
+[
+"^Klaar om in te lezen: bestand van versie (.+)\\.$",
+"",
+"Ready to import: file from version $1."
+],
+[
+"^Indeling van het Overzicht \\((\\d+) blokken verborgen\\)$",
+"",
+"Overview layout ($1 blocks hidden)"
+],
+[
+"^Updatecontrole: (\\d+) servers, (\\d+) app-repositories, schema$",
+"",
+"Update check: $1 servers, $2 app repositories, schedule"
+],
+[
+"^Update-instellingen voor onbekende server '(.+)'$",
+"",
+"Update settings for unknown server '$1'"
+],
+[
+"^App-repository voor onbekende server '(.+)'$",
+"",
+"App repository for unknown server '$1'"
+],
+[
+"^Docker ↑(\\d+)$",
+"",
+"Docker ↑$1"
+],
+[
+"^(.+) \\(nieuwere image beschikbaar\\)$",
+"",
+"$1 (newer image available)"
 ]
 ]

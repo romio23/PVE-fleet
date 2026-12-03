@@ -12,6 +12,8 @@ import time
 
 import yaml
 
+from . import tlspin
+
 log = logging.getLogger(__name__)
 
 DEFAULTS = {
@@ -95,11 +97,15 @@ def parse_server(s, index=0):
     for node, mac in wol.items():
         if not MAC_RE.match(mac):
             raise ConfigError("ongeldig MAC-adres '{}' bij '{}'".format(mac, name))
+    try:
+        fingerprint = tlspin.normalize(s.get("fingerprint"))
+    except ValueError as e:
+        raise ConfigError("{} (server '{}')".format(e, name))
     stype = s.get("type")
     if stype not in ("cluster", "standalone"):
         stype = "cluster" if len(hosts) > 1 else None
     return {"name": name, "type": stype, "hosts": hosts, "port": port, "token_id": token_id, "token_secret": secret,
-            "verify_ssl": bool(s.get("verify_ssl", False)), "wol": wol}
+            "verify_ssl": bool(s.get("verify_ssl", False)), "fingerprint": fingerprint, "wol": wol}
 
 
 def _read_raw(path):
@@ -182,6 +188,8 @@ def _server_to_yaml(s):
     out["token_id"] = s["token_id"]
     out["token_secret"] = s["token_secret"]
     out["verify_ssl"] = bool(s.get("verify_ssl"))
+    if s.get("fingerprint"):
+        out["fingerprint"] = s["fingerprint"]
     wol = dict(s.get("wol") or {})
     if "*" in wol:
         out["wol_mac"] = wol.pop("*")
@@ -210,20 +218,28 @@ def save(cfg, servers=None, demo=None):
         "thresholds": dict(cfg.get("thresholds") or DEFAULTS["thresholds"]),
         "servers": [_server_to_yaml(s) for s in servers],
     }
-    for k in ("guest_updates_hours", "github_token"):   # optionele instellingen bewaren
+    for k in ("guest_updates_hours", "github_token", "check_new_version", "selfupdate_repo"):   # optionele instellingen bewaren
         if cfg.get(k) not in (None, ""):
             data[k] = cfg[k]
     text = HEADER.format(when=time.strftime("%Y-%m-%d %H:%M")) + yaml.safe_dump(
         data, sort_keys=False, allow_unicode=True, default_flow_style=None, width=120)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    # The file holds the Proxmox token secrets: private from the moment it exists, also the temp file and the backup.
     if os.path.exists(path):
+        bak = path + ".bak"
         try:
-            shutil.copyfile(path, path + ".bak")   # vorige versie bewaren (zonder rechten/tijden over te nemen)
+            shutil.copyfile(path, bak)             # vorige versie bewaren (zonder rechten/tijden over te nemen)
+            os.chmod(bak, 0o600)                   # the copy must not be more readable than the original
         except OSError:
             pass                                    # de back-up is een extra: opslaan gaat voor
     tmp = path + ".tmp"
     try:
-        with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        os.remove(tmp)                              # a leftover from an older version may have looser permissions
+    except OSError:
+        pass
+    try:
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
         os.replace(tmp, path)
     except OSError:
@@ -232,7 +248,8 @@ def save(cfg, servers=None, demo=None):
             os.remove(tmp)
         except OSError:
             pass
-        with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
     try:
         os.chmod(path, 0o600)

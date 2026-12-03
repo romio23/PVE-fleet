@@ -1936,3 +1936,58 @@ Optioneel: openstaande updates lezen en back-upjobs aanpassen en updates in VM's
 Optioneel: updates lezen, back-upjobs aanpassen en back-ups terugzetten en updates in VM's controleren|||Optional: read updates, change backup jobs and restore backups and check updates in VMs
 Updates in VM's controleren start een kort controlescript in de VM via de QEMU guest agent (VM.GuestAgent.Unrestricted, bij Proxmox 8 VM.Monitor). Het script kijkt alleen welke pakketten bijgewerkt kunnen worden en installeert niets. Het recht staat wel toe om elk commando in een VM met de agent te starten; geef het alleen als je dat vertrouwt. Zonder dit recht werkt alles, behalve deze controle.|||Checking updates in VMs starts a short check script in the VM via the QEMU guest agent (VM.GuestAgent.Unrestricted, VM.Monitor on Proxmox 8). The script only looks at which packages can be updated and installs nothing. The permission does allow starting any command in a VM through the agent; only grant it if you trust that. Without this permission everything works, except this check.
 Staat sudo niet op de VM (“sudo: opdracht niet gevonden”)? Gebruik dan dit; het vraagt het wachtwoord van root.|||Is sudo not installed on the VM (“sudo: command not found”)? Use this instead; it asks for the root password.
+Eigen app? Zet de versie in een bestand /opt/<naam>_version.txt in de VM of container (alleen het versienummer, bijvoorbeeld 1.3.0) en maak op GitHub een release of tag met hetzelfde nummer. Bij een private repository zet je een token met leesrecht als github_token in config.yml.|||Your own app? Put the version in a file /opt/<name>_version.txt in the VM or container (only the version number, for example 1.3.0) and make a release or tag on GitHub with the same number. For a private repository, put a token with read access as github_token in config.yml.
+Kon de nieuwste versie niet ophalen bij GitHub (private repository? zet github_token in config.yml; of er is nog geen release of tag)|||Could not fetch the latest version from GitHub (private repository? set github_token in config.yml; or there is no release or tag yet)
+Guest agent|||Guest agent
+QEMU guest agent in de VM|||QEMU guest agent in the VM
+✓ aan|||✓ on
+geen reactie|||no response
+geen recht|||no permission
+De guest agent antwoordt|||The guest agent responds
+De guest agent staat uit: zet hem aan bij VM › Opties › QEMU Guest Agent|||The guest agent is off: turn it on under VM › Options › QEMU Guest Agent
+De guest agent staat aan, maar antwoordt niet: draait qemu-guest-agent in de VM?|||The guest agent is on, but does not answer: is qemu-guest-agent running in the VM?
+Het token mag de guest agent niet vragen (VM.GuestAgent.Audit of VM.Monitor)|||The token may not ask the guest agent (VM.GuestAgent.Audit or VM.Monitor)
+Wat is er nieuw?|||What's new?
+Instellingen overzetten|||Transfer settings
+Bewaar de indeling van het Overzicht, de meldingsinstellingen en de update-instellingen per server in een bestand, bijvoorbeeld bij een verhuizing naar een andere computer. Wachtwoorden, API-tokens, pincodes, SSH-sleutels, meldingssleutels en de lijst met servers gaan niet mee: die verhuis je met de map data (zie de README).|||Save the layout of the Overview, the notification settings and the update settings per server in a file, for example when moving to another computer. Passwords, API tokens, PINs, SSH keys, notification keys and the list of servers are not included: you move those with the data folder (see the README).
+Instellingen exporteren|||Export settings
+Exportbestand kiezen|||Choose export file
+Importeren|||Import
+Dit bestand is te groot voor een exportbestand.|||This file is too large for an export file.
+Dit bestand is geen geldige JSON.|||This file is not valid JSON.
+Dit is geen exportbestand van PVE Fleet.|||This is not an export file from PVE Fleet.
+Het bestand kon niet worden gelezen.|||The file could not be read.
+Instellingen inlezen?|||Import settings?
+De indeling van het Overzicht, de meldingsinstellingen en de update-instellingen van de servers die hier ook bestaan worden overschreven. Geheimen en servers blijven zoals ze zijn.|||The layout of the Overview, the notification settings and the update settings of the servers that also exist here will be overwritten. Secrets and servers stay as they are.
+Ingelezen.|||Imported.
+Overgeslagen:|||Skipped:
+Inlezen mislukt.|||Import failed.
+Het bestand is te groot.|||The file is too large.
+Dit exportbestand heeft een onbekende versie.|||This export file has an unknown version.
+Meldingen (welke aan staan; sleutels blijven zoals ze waren)|||Notifications (which are on; keys stay as they were)
+Ook Windows-VM's tellen (experimenteel)|||Also count Windows VMs (experimental)
+Alleen lezen: PowerShell vraagt Windows Update hoeveel updates er klaarstaan en toont alleen dat aantal. Installeren doe je zelf in Windows. Werkt alleen met de guest agent en de optie hierboven.|||Read-only: PowerShell asks Windows Update how many updates are waiting and only shows that number. You install them yourself in Windows. Only works with the guest agent and the option above.
+Ook Docker-images in VM's en containers controleren|||Also check Docker images in VMs and containers
+Alleen lezen: PVE Fleet vraagt bij Docker Hub, GitHub (ghcr.io), Quay of Google (gcr.io) of de tag een nieuwere image heeft dan die in de VM of container draait. Eigen registers en vastgepinde images worden overgeslagen. Bijwerken doe je zelf met docker compose pull.|||Read-only: PVE Fleet asks Docker Hub, GitHub (ghcr.io), Quay or Google (gcr.io) whether the tag has a newer image than the one running in the VM or container. Own registries and pinned images are skipped. You update them yourself with docker compose pull.
+Voor de Docker-controle in containers is een nieuwer controlescript nodig: klik op Instellingen en plak het installatiecommando opnieuw in de shell van een node. VM's werken al.|||The Docker check in containers needs a newer check script: click Settings and paste the setup command again in the shell of a node. VMs already work.
+Docker-images in een VM of container controleert PVE Fleet alleen als je dat aanzet (Instellingen).|||PVE Fleet only checks Docker images in a VM or container if you switch that on (Settings).
+Nieuwere Docker-image beschikbaar|||Newer Docker image available
+nieuwere image|||newer image
+Docker-image|||Docker image
+Docker bijwerken doe je zelf in de VM:|||You update Docker yourself in the VM:
+Docker bijwerken doe je zelf in de container:|||You update Docker yourself in the container:
+vastgepind of ongeldige naam|||pinned or invalid name
+eigen register: niet gecontroleerd|||own registry: not checked
+lokaal gebouwd: geen digest|||built locally: no digest
+register gaf geen antwoord|||registry did not answer
+Certificaat vastzetten: SHA-256-vingerafdruk (aanbevolen bij een zelfondertekend certificaat)|||Pin certificate: SHA-256 fingerprint (recommended for a self-signed certificate)
+te vinden in Proxmox onder Node › Certificaten, of met: pvenode cert info. Met een vingerafdruk weigert PVE Fleet elke andere server, ook bij het root-wachtwoord van de console.|||found in Proxmox under Node › Certificates, or with: pvenode cert info. With a fingerprint PVE Fleet refuses any other server, including when you type the root password in the console.
+Setupcode|||Setup code
+staat in de console of het log van PVE Fleet, en in data/setup-code.txt|||shown in the PVE Fleet console or log, and in data/setup-code.txt
+De setupcode klopt niet. Je vindt de code in de console of het log van PVE Fleet, of in het bestand data/setup-code.txt.|||The setup code is wrong. You can find it in the PVE Fleet console or log, or in the file data/setup-code.txt.
+Vertrouwen|||Trust
+Negeren|||Dismiss
+Nieuwe SSH-hostsleutel van|||New SSH host key of
+Vertrouw hem alleen als dit overeenkomt met de node zelf:|||Only trust it if this matches the node itself:
+Vingerafdruk|||Fingerprint
+het controlescript op deze node is verouderd. Plak het installatiecommando opnieuw (Instellingen), anders kan een container de uitslag van andere containers vervalsen.|||the check script on this node is out of date. Paste the install command again (Settings), otherwise a container can forge the results of other containers.

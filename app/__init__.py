@@ -5,13 +5,13 @@ from datetime import timedelta
 
 from flask import Flask, abort, g, jsonify, render_template
 
-from . import actions, appdeploy, auth, autorolling, backups, bulkupdate, certs, console, guestupdates, notify, history, restore, security, servers_api, updates
+from . import actions, appdeploy, auth, autorolling, backups, bulkupdate, certs, console, guestupdates, notify, history, restore, security, selfupdate, servers_api, sshtrust, transfer, updates
 from . import config as config_mod
 from .collector import Collector
 from .details import NotFound, guest_detail, node_detail
 from .settings import SettingsStore
 
-__version__ = "1.2.2"
+__version__ = "1.3.1"
 
 
 def create_app(start_collector=True):
@@ -45,12 +45,16 @@ def create_app(start_collector=True):
     app.register_blueprint(backups.bp)
     app.register_blueprint(restore.bp)
     app.register_blueprint(history.bp)
+    app.register_blueprint(sshtrust.bp)
+    app.register_blueprint(selfupdate.bp)
+    app.register_blueprint(transfer.bp)
     guestupdates.init_app(app)
     certs.init_app(app)
     appdeploy.init_app(app)
     bulkupdate.init_app(app)
     autorolling.init_app(app)
     notify.init_app(app)
+    app.extensions["notify"].main_cfg = collector.cfg     # voor de melding bij een nieuwe PVE Fleet-versie
     console.sock.init_app(app)
     if start_collector:
         collector.start()      # eerste ronde start meteen op de achtergrond
@@ -111,8 +115,18 @@ def create_app(start_collector=True):
             upcmd = cmds["apt"]
         elif kind == "lxc" and cmd in cmds:
             upcmd = cmds[cmd]
+        # The command is typed in automatically only when the page was opened from this dashboard
+        # itself. A link on another site (or one typed/pasted in the address bar) still gets the
+        # button, but nothing runs until the admin clicks it.
+        site = _rq.headers.get("Sec-Fetch-Site")
+        if site is None:    # older browsers: fall back to the Referer
+            from urllib.parse import urlparse
+            ref = _rq.headers.get("Referer")
+            same = bool(ref) and urlparse(ref).netloc == _rq.host
+        else:
+            same = site == "same-origin"
         return render_template("console.html", page="console", server=server, node=node, kind=kind, vmid=vmid,
-                               upgrade=bool(upcmd), upcmd=upcmd, appupdate=(cmd == "app"))
+                               upgrade=bool(upcmd), upcmd=upcmd, appupdate=(cmd == "app"), autorun=same)
 
     @app.get("/kiosk")
     def kiosk_page():

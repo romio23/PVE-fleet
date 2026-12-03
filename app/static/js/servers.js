@@ -110,7 +110,7 @@
 
   // ------------------------------------------------------------ formulier
   function form(existing) {
-    var s = existing || { name: '', type: null, hosts: [], port: 8006, token_id: 'dashboard@pve!fleet', has_secret: false, verify_ssl: false, wol_mac: '', wol: {} };
+    var s = existing || { name: '', type: null, hosts: [], port: 8006, token_id: 'dashboard@pve!fleet', has_secret: false, verify_ssl: false, fingerprint: '', wol_mac: '', wol: {} };
     var lastTest = null;
     var wolLines = Object.keys(s.wol || {}).map(function (k) { return k + '=' + s.wol[k]; }).join('\n');
     PFA.modal({
@@ -128,6 +128,8 @@
         { name: 'token_secret', label: 'Token-geheim', type: 'password', mono: true, value: '',
           placeholder: s.has_secret ? '•••••••• (leeg laten = ongewijzigd)' : 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' },
         { name: 'verify_ssl', label: 'Certificaat controleren (alleen als je een geldig certificaat hebt)', type: 'checkbox', value: s.verify_ssl },
+        { name: 'fingerprint', label: 'Certificaat vastzetten: SHA-256-vingerafdruk (aanbevolen bij een zelfondertekend certificaat)', value: s.fingerprint || '', mono: true, placeholder: 'AA:BB:CC:…',
+          hint: 'te vinden in Proxmox onder Node › Certificaten, of met: pvenode cert info. Met een vingerafdruk weigert PVE Fleet elke andere server, ook bij het root-wachtwoord van de console.' },
         { name: 'wol_mac', label: 'Wake-on-LAN: MAC-adres (losse node, optioneel)', value: s.wol_mac || '', mono: true, placeholder: 'AA:BB:CC:DD:EE:FF' },
         { name: 'wol', label: 'Wake-on-LAN per clusternode (optioneel)', type: 'textarea', value: wolLines, mono: true, placeholder: 'pve-01=AA:BB:CC:DD:EE:01',
           hint: 'meestal niet nodig: Proxmox wekt clusternodes zelf als het MAC-adres op de node is ingesteld' }
@@ -181,7 +183,7 @@
   }
   function toServer(v) {
     return { name: v.name || '', type: v.type, hosts: v.hosts, port: v.port, token_id: v.token_id, token_secret: v.token_secret,
-      verify_ssl: v.verify_ssl, wol_mac: v.wol_mac, wol: v.wol };
+      verify_ssl: v.verify_ssl, fingerprint: v.fingerprint, wol_mac: v.wol_mac, wol: v.wol };
   }
 
   document.addEventListener('click', function (ev) {

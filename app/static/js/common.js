@@ -225,6 +225,35 @@ var PF = (function () {
     tick(); setInterval(tick, 30000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navAuto); else setTimeout(navAuto, 0);
+  /* Melding bovenaan als er een nieuwere versie van PVE Fleet zelf is (alleen beheerders; per versie weg te klikken). */
+  function selfUpdateBanner() {
+    if (!document.querySelector('.usermenu') || document.getElementById('selfupd')) return;
+    var seen = '';
+    try { seen = sessionStorage.getItem('pvef_selfupd') || ''; } catch (x) { /* niets */ }
+    var go = function (d) {
+      if (!d || !d.newer) return;
+      var dis = '';
+      try { dis = localStorage.getItem('pvef_selfupd_off') || ''; } catch (x) { /* niets */ }
+      if (dis === d.latest) return;
+      var bar = document.createElement('div');
+      bar.id = 'selfupd'; bar.className = 'selfupd'; bar.setAttribute('role', 'status');
+      bar.innerHTML = '<span>' + esc('PVE Fleet ' + d.latest + ' is beschikbaar (jij hebt ' + d.current + '). Update met sh update.sh (op de Synology: sudo sh update.sh).') + '</span>' +
+        (d.url && /^https:\/\/github\.com\//.test(d.url) ? ' <a href="' + esc(d.url) + '" target="_blank" rel="noopener">Wat is er nieuw?</a>' : '') +
+        ' <button type="button" class="btn ghost" aria-label="Melding sluiten">Sluiten</button>';
+      bar.querySelector('button').addEventListener('click', function () {
+        try { localStorage.setItem('pvef_selfupd_off', d.latest); } catch (x) { /* niets */ }
+        bar.remove();
+      });
+      var top = document.querySelector('.topbar');
+      if (top) top.insertAdjacentElement('afterend', bar);
+    };
+    if (seen) { try { return go(JSON.parse(seen)); } catch (x) { /* opnieuw ophalen */ } }
+    getJSON('/api/selfupdate').then(function (d) {
+      try { sessionStorage.setItem('pvef_selfupd', JSON.stringify(d)); } catch (x) { /* niets */ }
+      go(d);
+    }, function () {});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', selfUpdateBanner); else setTimeout(selfUpdateBanner, 0);
   /* Ingebouwde console in een eigen venster openen. */
   function consoleUrl(server, node, type, vmid, extra) {
     return '/console/' + encodeURIComponent(server) + '/' + encodeURIComponent(node) + '?type=' + type + (vmid ? '&vmid=' + vmid : '') + (extra || '');

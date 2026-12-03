@@ -34,7 +34,7 @@
       <button type="button" class="btn ghost" id="cad" disabled>Ctrl-Alt-Del</button>
       <button type="button" class="btn ghost" id="scale" aria-pressed="true">Passend maken</button>
       {% else %}
-      {% if upgrade %}<button type="button" class="btn primary" id="upgrade" data-cmd="{{ upcmd }}" data-app="{{ '1' if appupdate else '0' }}" disabled title="Typt het commando in de shell; jij bevestigt">{{ 'Update-commando invoeren' if appupdate else 'Upgrade-commando invoeren' }}</button>{% endif %}
+      {% if upgrade %}<button type="button" class="btn primary" id="upgrade" data-cmd="{{ upcmd }}" data-app="{{ '1' if appupdate else '0' }}" data-auto="{{ '1' if autorun else '0' }}" disabled title="Typt het commando in de shell; jij bevestigt">{{ 'Update-commando invoeren' if appupdate else 'Upgrade-commando invoeren' }}</button>{% endif %}
       <button type="button" class="btn ghost" id="paste" disabled>Plakken</button>
       <button type="button" class="btn ghost" id="bigger" aria-label="Grotere letters">A+</button>
       <button type="button" class="btn ghost" id="smaller" aria-label="Kleinere letters">A−</button>

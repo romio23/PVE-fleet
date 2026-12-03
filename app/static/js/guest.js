@@ -71,16 +71,22 @@ document.addEventListener('click', function (ev) {
         rows += '<div class="row"><span class="k mono">' + e(a.name) + '</span><span class="v mono">' + e(a.installed || '?') +
           (a.update ? ' <span class="c-warn">→ ' + e(a.latest) + '</span>' : (a.latest ? ' <span class="c-ok">✓</span>' : ' <span class="muted" title="Nieuwste versie onbekend">?</span>')) + '</span></div>';
       });
+      (r.docker || []).forEach(function (dk) {
+        rows += '<div class="row"><span class="k mono" title="Docker-image">' + e(dk.image) + '</span><span class="v">' +
+          (dk.update ? '<span class="c-warn">nieuwere image</span>' : (dk.latest ? '<span class="c-ok">✓</span>' : '<span class="muted small">' + e(dk.note || '?') + '</span>')) + '</span></div>';
+      });
+      var dockNew = (r.docker || []).some(function (dk) { return dk.update; });
       var main = (r.apps || []).filter(function (a) { return a.update; })[0] || (r.apps || []).filter(function (a) { return a.main; })[0] || (r.apps || [])[0];
       body = '<div class="kv">' + rows + '</div>' +
         (r.error ? '<div class="small c-warn" style="margin-top:6px">' + e(r.error) + '</div>' : '') +
+        (dockNew ? '<div class="small muted" style="margin-top:6px">Docker bijwerken doe je zelf in de ' + (kind === 'qemu' ? 'VM' : 'container') + ': <span class="mono">docker compose pull &amp;&amp; docker compose up -d</span></div>' : '') +
         '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
-        (kind === 'qemu' ? (on ? '<button type="button" class="btn ghost" data-upd="ssh">SSH</button>' : '') :
+        (kind === 'qemu' ? (on && !/windows/i.test(r.os || '') ? '<button type="button" class="btn ghost" data-upd="ssh">SSH</button>' : '') :
           (on && r.count ? '<button type="button" class="btn primary" data-upd="os">Bijwerken</button>' : '')) +
         (kind !== 'qemu' && on && main && main.update ? '<button type="button" class="btn blue" data-upd="app">App bijwerken</button>' : '') + '</div>' +
         '<div class="small muted" style="margin-top:8px">Gecontroleerd ' + PF.when(r.checked) + (r.stale ? ' (laatst bekend)' : '') + '</div>';
     }
-    if (kind !== 'qemu') body += '<div class="small" style="margin-top:6px"><a href="#" data-upd="repo">' + (u.repo_override ? 'App-repository: <span class="mono">' + e(u.repo_override) + '</span>' : 'App-repository instellen') + '</a></div>';
+    body += '<div class="small" style="margin-top:6px"><a href="#" data-upd="repo">' + (u.repo_override ? 'App-repository: <span class="mono">' + e(u.repo_override) + '</span>' : 'App-repository instellen') + '</a></div>';
     return '<section class="card pad"><h2 class="small-title">Updates</h2>' + body + '</section>';
   }
 
@@ -174,7 +180,8 @@ document.addEventListener('click', function (ev) {
       if (w === 'app') return PFA.guestUpdate(gobj(), 'app', { app: main && main.name, installed: main && main.installed, latest: main && main.latest }, recheck);
       if (w === 'repo') return PFA.modal({ title: 'App-repository voor ' + last.row.name,
         body: '<p style="margin:0 0 8px">PVE Fleet vergelijkt de app-versie met de nieuwste release op GitHub. Voor community-scripts-containers gaat dat vanzelf. Herkent PVE Fleet de app niet, of wil je een andere repository, vul die dan hier in.</p>' +
-          '<p class="small muted" style="margin:0">Leeg laten = automatisch.</p>',
+          '<p class="small muted" style="margin:0 0 8px">Leeg laten = automatisch.</p>' +
+          '<p class="small muted" style="margin:0">Eigen app? Zet de versie in een bestand /opt/&lt;naam&gt;_version.txt in de VM of container (alleen het versienummer, bijvoorbeeld 1.3.0) en maak op GitHub een release of tag met hetzelfde nummer. Bij een private repository zet je een token met leesrecht als github_token in config.yml.</p>',
         fields: [{ name: 'repo', label: 'GitHub-repository', value: u.repo_override || (main && main.repo) || '', placeholder: 'bijv. jellyfin/jellyfin', mono: true }],
         confirm: 'Opslaan', kind: 'primary',
         submit: function (v) { return PF.postJSON('/api/guest-updates/repo', { server: server, vmid: vmid, repo: v.repo }).then(function () { PFA.toast('Opgeslagen; PVE Fleet kijkt opnieuw'); setTimeout(function () { PF.getJSON(url).then(onData, onErr); }, 4000); }); } });

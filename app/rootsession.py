@@ -14,6 +14,7 @@ from urllib.parse import quote
 import requests
 import urllib3
 
+from . import tlspin
 from .pve import PveError, PvePermissionError
 
 log = logging.getLogger(__name__)
@@ -39,7 +40,7 @@ def _post_ticket(c, data):
     for host in _hosts(c):
         url = "https://{}:{}/api2/json/access/ticket".format(host, c.port)
         try:
-            r = requests.post(url, data=data, verify=c.verify, timeout=(2.5, 15))
+            r = tlspin.session(getattr(c, "pin", None)).post(url, data=data, verify=c.verify, timeout=(2.5, 15))
         except requests.RequestException as e:
             last = e
             continue
@@ -122,7 +123,7 @@ def post(c, s, path, data=None):
     host = s.get("host") or c.active_host
     url = "https://{}:{}/api2/json{}".format(host, c.port, path)
     try:
-        r = requests.post(url, data=data or {}, verify=c.verify, timeout=(2.5, 20),
+        r = tlspin.session(getattr(c, "pin", None)).post(url, data=data or {}, verify=c.verify, timeout=(2.5, 20),
                           headers={"Cookie": cookie(s), "CSRFPreventionToken": s["csrf"] or ""})
     except requests.RequestException as e:
         raise PveError("{} niet bereikbaar: {}".format(host, e))

@@ -33,7 +33,7 @@ col.poll_all()
 c = app.test_client()
 t("needs login", c.get("/api/history").status_code == 401)
 with c.session_transaction() as sess:
-    sess["user"] = "admin"; sess["stamp"] = store.admin_stamp()
+    sess["user"] = "admin"; sess["stamp"] = store.admin_stamp(); sess["sid"] = store.new_session()
 r = c.get("/api/history?tf=hour"); j = r.get_json()
 online = sum(1 for g in col.snapshot["_full"] if g["reachable"] for n in g["nodes"] if n["status"] == "online")
 t("all online nodes, one series each", r.status_code == 200 and len(j["series"]) == online and online >= 4 and j["tf"] == "hour")

@@ -5,6 +5,7 @@
 <p class="muted" style="margin:0;line-height:1.5">Maak een beheerdersaccount voor het dashboard en kies een pincode voor acties op de kiosk (iPad of scherm aan de Pi).</p>
 {% if error %}<div class="errbox" role="alert">{{ error }}</div>{% endif %}
 <form method="post" action="/setup" style="display:flex;flex-direction:column;gap:14px">
+  {% if needs_code %}<label class="field">Setupcode <span class="hint">staat in de console of het log van PVE Fleet, en in data/setup-code.txt</span><input class="input mono" name="setup_code" value="{{ form.get('setup_code', '') }}" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX" required></label>{% endif %}
   <label class="field">Gebruikersnaam<input class="input" name="username" value="{{ form.get('username', 'admin') }}" autocomplete="username" autocapitalize="none" required></label>
   <label class="field">Wachtwoord <span class="hint">minstens 8 tekens</span><input class="input" type="password" name="password" autocomplete="new-password" minlength="8" required></label>
   <label class="field">Herhaal wachtwoord<input class="input" type="password" name="password2" autocomplete="new-password" minlength="8" required></label>

@@ -78,3 +78,16 @@ def lookup(c, node, kind, vmid, running, cfg=None):
             return [], None, err or str(e)
     ips = from_config(cfg)
     return ips, ("config" if ips else None), err
+
+
+def agent_state(err, src):
+    """Wat de IP-opvraag zegt over de QEMU guest agent van een draaiende VM:
+    'ok' (antwoordt), 'off' (niet aangezet in de VM-opties), 'noresp' (aan, maar geen antwoord), 'perm' (token mag niet vragen)."""
+    if src == "live" or not err:
+        return "ok"
+    low = str(err).lower()
+    if "no qemu guest agent configured" in low:
+        return "off"
+    if "permission" in low or "403" in low or "not allowed" in low:
+        return "perm"
+    return "noresp"

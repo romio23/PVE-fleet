@@ -5,7 +5,9 @@
   var data = null, onlyUpd = true;
   try { onlyUpd = localStorage.getItem('pvef_ctupd_all') !== '1'; } catch (x) { /* niets */ }
 
-  function hasUpd(x) { return (x.count || 0) > 0 || (x.apps || []).some(function (a) { return a.update; }); }
+  function dockUpd(x) { return (x.docker || []).filter(function (d) { return d.update; }); }
+  function isWin(x) { return /windows/i.test(x.os || ''); }
+  function hasUpd(x) { return (x.count || 0) > 0 || (x.apps || []).some(function (a) { return a.update; }) || dockUpd(x).length > 0; }
   function mainApp(x) { var a = (x.apps || []).filter(function (a) { return a.update; })[0] || (x.apps || []).filter(function (a) { return a.main; })[0]; return a || (x.apps || [])[0] || null; }
   function g(x) { return { server: x.server, node: x.node, type: x.type || 'lxc', vmid: x.vmid, name: x.name, status: x.status }; }
 
@@ -15,13 +17,21 @@
     if (!x.count) return '<span class="c-ok small">✓ bijgewerkt</span>';
     return '<span class="c-warn">' + x.count + '</span>' + (x.security ? ' <span class="c-crit small">(' + x.security + ' security)</span>' : '');
   }
+  function dockCell(x) {
+    var u = dockUpd(x), all = x.docker || [];
+    if (!all.length) return '';
+    var tip = all.map(function (d) { return d.image + (d.update ? ' (nieuwere image beschikbaar)' : (d.note ? ' (' + d.note + ')' : '')); }).join('\n');
+    return u.length ? ' <span class="pill c-info" style="border-color:currentColor;padding:1px 7px;font-size:11.5px" title="' + e(tip) + '">Docker ↑' + u.length + '</span>'
+      : ' <span class="small muted" title="' + e(tip) + '">Docker ✓</span>';
+  }
   function appCell(x) {
+    var d = dockCell(x);
     var a = mainApp(x);
-    if (!a) return '<span class="muted small">—</span>';
+    if (!a) return d ? d : '<span class="muted small">—</span>';
     var more = (x.apps || []).length > 1 ? ' <span class="small muted" title="' + e(x.apps.map(function (y) { return y.name + ' ' + (y.installed || '?') + (y.latest ? ' → ' + y.latest : ''); }).join('\n')) + '">+' + (x.apps.length - 1) + '</span>' : '';
-    if (a.update) return '<span class="mono small">' + e(a.name) + '</span> <span class="c-warn mono small">' + e(a.installed || '?') + ' → ' + e(a.latest) + '</span>' + more;
-    if (a.latest === null || a.latest === undefined) return '<span class="mono small">' + e(a.name) + ' ' + e(a.installed || '') + '</span> <span class="muted small" title="Kon de nieuwste versie niet ophalen bij GitHub">?</span>' + more;
-    return '<span class="mono small">' + e(a.name) + ' ' + e(a.installed || '') + '</span> <span class="c-ok small">✓</span>' + more;
+    if (a.update) return '<span class="mono small">' + e(a.name) + '</span> <span class="c-warn mono small">' + e(a.installed || '?') + ' → ' + e(a.latest) + '</span>' + more + d;
+    if (a.latest === null || a.latest === undefined) return '<span class="mono small">' + e(a.name) + ' ' + e(a.installed || '') + '</span> <span class="muted small" title="Kon de nieuwste versie niet ophalen bij GitHub (private repository? zet github_token in config.yml; of er is nog geen release of tag)">?</span>' + more + d;
+    return '<span class="mono small">' + e(a.name) + ' ' + e(a.installed || '') + '</span> <span class="c-ok small">✓</span>' + more + d;
   }
 
   // Tijdstip van de laatste controle: vandaag "om 18:12", anders met datum
@@ -51,6 +61,8 @@
     var guests = Object.keys(data.guests).map(function (k) { return data.guests[k]; }).filter(function (x) { return x.server === name; });
     var nodeErr = Object.keys(s.nodes || {}).filter(function (n) { return !s.nodes[n].ok; }).map(function (n) {
       return '<div class="small c-warn" style="margin-top:4px"><span class="mono">' + e(n) + '</span>: ' + e(s.nodes[n].error) + '</div>';
+    }).join('') + Object.keys(s.nodes || {}).filter(function (n) { return s.nodes[n].ok && s.nodes[n].outdated; }).map(function (n) {
+      return '<div class="small c-warn" style="margin-top:4px"><span class="mono">' + e(n) + '</span>: het controlescript op deze node is verouderd. Plak het installatiecommando opnieuw (Instellingen), anders kan een container de uitslag van andere containers vervalsen.</div>';
     }).join('');
     var list = guests.filter(function (x) { return !onlyUpd || hasUpd(x); }).sort(function (a, b) { return (hasUpd(b) ? 1 : 0) - (hasUpd(a) ? 1 : 0) || a.vmid - b.vmid; });
     var n = guests.filter(hasUpd).length;
@@ -67,7 +79,8 @@
       '<div class="end"><button type="button" class="btn ghost" data-ct="check" data-s="' + e(name) + '"' + (s.checking ? ' disabled' : '') + '>' + (s.checking ? 'Bezig…' : 'Nu controleren') + '</button>' +
       '<button type="button" class="btn ghost" data-ct="setup" data-s="' + e(name) + '">Instellingen</button></div></div>' +
       (s.checking ? progressBlock(p) : '');
-    var vmNote = s.vm_error ? '<div class="small c-warn" style="padding:8px 18px 0">VM\'s niet gecontroleerd: ' + e(s.vm_error) + '. Zie Instellingen › Rechten, onderdeel &ldquo;Updates in VM\'s&rdquo;.</div>' : '';
+    var oldNote = s.script_old ? '<div class="small c-warn" style="padding:8px 18px 0">Voor de Docker-controle in containers is een nieuwer controlescript nodig: klik op Instellingen en plak het installatiecommando opnieuw in de shell van een node. VM\'s werken al.</div>' : '';
+    var vmNote = oldNote + (s.vm_error ? '<div class="small c-warn" style="padding:8px 18px 0">VM\'s niet gecontroleerd: ' + e(s.vm_error) + '. Zie Instellingen › Rechten, onderdeel &ldquo;Updates in VM\'s&rdquo;.</div>' : '');
     var rows = list.map(function (x) {
       var a = mainApp(x);
       return '<tr><td><a href="' + PF.guestUrl(x.server, x.node, x.type || 'lxc', x.vmid) + '" style="font-weight:500">' + e(x.name) + '</a> <span class="mono muted small">' + x.vmid + '</span>' +
@@ -76,7 +89,7 @@
         '<td class="mono small">' + e(x.node) + '</td><td class="small muted">' + e(x.os || '—') + '</td>' +
         '<td>' + pkgCell(x) + '</td><td>' + appCell(x) + '</td>' +
         '<td><div class="rowacts">' +
-        (x.type === 'qemu' ? (x.status === 'running' ? '<button type="button" class="btn ghost" data-ct="ssh" data-k="' + e(x.server + '/' + x.vmid) + '" title="Toon het SSH-commando voor deze VM">SSH</button>' : '') :
+        (x.type === 'qemu' ? (x.status === 'running' && !isWin(x) ? '<button type="button" class="btn ghost" data-ct="ssh" data-k="' + e(x.server + '/' + x.vmid) + '" title="Toon het SSH-commando voor deze VM">SSH</button>' : '') :
           ((x.count || 0) > 0 && x.status === 'running' ? '<button type="button" class="btn primary" data-ct="os" data-k="' + e(x.server + '/' + x.vmid) + '">Bijwerken</button>' : '')) +
         (x.type !== 'qemu' && a && a.update && x.status === 'running' ? '<button type="button" class="btn blue" data-ct="app" data-k="' + e(x.server + '/' + x.vmid) + '">App bijwerken</button>' : '') +
         '</div></td></tr>';
@@ -104,7 +117,7 @@
           return '<div class="row"><span>' + e(d.servers[n].group) + ' <span class="small muted">' + (d.servers[n].kind === 'cluster' ? 'cluster' : 'losse node') + '</span></span><button type="button" class="btn primary" data-ct="setup" data-s="' + e(n) + '">Instellen</button></div>';
         }).join('') + '</div></section>';
     }
-    html += '<p class="small muted" style="margin:0">VM\'s controleert PVE Fleet alleen als je dat per server aanzet (Instellingen). Bijwerken in een VM doe je zelf, via SSH of de console. Docker-containers binnen een VM of container worden niet gecontroleerd.</p>';
+    html += '<p class="small muted" style="margin:0">VM\'s controleert PVE Fleet alleen als je dat per server aanzet (Instellingen). Bijwerken in een VM doe je zelf, via SSH of de console. Docker-images in een VM of container controleert PVE Fleet alleen als je dat aanzet (Instellingen).</p>';
     root.innerHTML = '<div style="display:flex;flex-direction:column;gap:16px;margin-top:6px">' + html + '</div>';
   }
   var bulkRunning = false;
@@ -249,10 +262,14 @@
       return PFA.modal({ title: 'Updates in containers · ' + s.group, wide: true, body: body,
         fields: [{ name: 'port', label: 'SSH-poort van de nodes', value: '22', mono: true },
           { name: 'vms', type: 'checkbox', label: 'Ook Linux-VM\'s controleren (via de QEMU guest agent)', value: !!s.vms,
-            hint: 'Alleen lezen: in de VM draait hetzelfde controlescript, dat niets installeert (het ververst hooguit de pakketlijsten). Vereist de guest agent in de VM en het recht VM.GuestAgent.Unrestricted (Proxmox 9) of VM.Monitor (Proxmox 8) voor het token; zie Instellingen › Rechten.' }],
+            hint: 'Alleen lezen: in de VM draait hetzelfde controlescript, dat niets installeert (het ververst hooguit de pakketlijsten). Vereist de guest agent in de VM en het recht VM.GuestAgent.Unrestricted (Proxmox 9) of VM.Monitor (Proxmox 8) voor het token; zie Instellingen › Rechten.' },
+          { name: 'windows', type: 'checkbox', label: 'Ook Windows-VM\'s tellen (experimenteel)', value: !!s.windows,
+            hint: 'Alleen lezen: PowerShell vraagt Windows Update hoeveel updates er klaarstaan en toont alleen dat aantal. Installeren doe je zelf in Windows. Werkt alleen met de guest agent en de optie hierboven.' },
+          { name: 'docker', type: 'checkbox', label: 'Ook Docker-images in VM\'s en containers controleren', value: !!s.docker,
+            hint: 'Alleen lezen: PVE Fleet vraagt bij Docker Hub, GitHub (ghcr.io), Quay of Google (gcr.io) of de tag een nieuwere image heeft dan die in de VM of container draait. Eigen registers en vastgepinde images worden overgeslagen. Bijwerken doe je zelf met docker compose pull.' }],
         extra: extra, confirm: 'Inschakelen en testen', kind: 'primary',
         submit: function (v) {
-          return PF.postJSON('/api/guest-updates/' + encodeURIComponent(server) + '/settings', { enabled: true, port: v.port, vms: !!v.vms }).then(function () {
+          return PF.postJSON('/api/guest-updates/' + encodeURIComponent(server) + '/settings', { enabled: true, port: v.port, vms: !!v.vms, windows: !!v.windows, docker: !!v.docker }).then(function () {
             PFA.toast('Ingeschakeld; PVE Fleet controleert nu de containers'); setTimeout(load, 800);
           });
         } });

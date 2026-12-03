@@ -45,7 +45,7 @@ col.poll_all()
 c = app.test_client(); H = {"X-PVEF": "1"}
 t("page needs login", c.get("/restore").status_code == 302 and c.get("/api/restore/targets").status_code == 401)
 with c.session_transaction() as s:
-    s["user"] = "admin"; s["stamp"] = store.admin_stamp()
+    s["user"] = "admin"; s["stamp"] = store.admin_stamp(); s["sid"] = store.new_session()
 t("page loads", c.get("/restore").status_code == 200 and b"restore.js" in c.get("/restore").data)
 tg = c.get("/api/restore/targets").get_json()["targets"]
 home = [x for x in tg if x["server"] == "cluster-home"][0]

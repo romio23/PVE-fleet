@@ -21,7 +21,7 @@ import time
 import requests
 from flask import Blueprint, abort, current_app, g, jsonify, request
 
-from . import vmupdates
+from . import dockercheck, vmupdates
 from .pve import PveError, q
 
 log = logging.getLogger(__name__)
@@ -29,13 +29,14 @@ bp = Blueprint("guestupdates", __name__)
 
 KEY_TAG = "pve-fleet-check"
 SCRIPT_PATH = "/etc/pve/pvefleet/check.sh"
+SCRIPT_VERSION = 3          # 3 = what a container prints is filtered (older scripts let a container forge other containers' results)
 GITHUB_CACHE = 12 * 3600
 
 CHECK_SH = r'''#!/bin/bash
 # PVE Fleet: kijkt welke updates er klaarstaan in de draaiende containers op deze node.
 # Installeert niets. Wordt gestart via een beperkte SSH-sleutel (zie authorized_keys).
 export LC_ALL=C
-echo "PVEFLEET 1 $(hostname)"
+echo "PVEFLEET 1 $(hostname) script=3"
 INNER=$(cat <<'EOS'
 export LC_ALL=C
 os=""; [ -r /etc/os-release ] && os=$(. /etc/os-release; echo "$PRETTY_NAME")
@@ -64,11 +65,22 @@ for f in /root/.[A-Za-z0-9]* /opt/*_version.txt; do
   b=$(basename "$f"); b=${b#.}; b=${b%_version.txt}
   echo "app $b=$v"
 done
+if command -v docker >/dev/null 2>&1; then
+  docker ps --format '{{.Image}}' 2>/dev/null | sort -u | head -n 30 | while read -r im; do
+    d=$(docker image inspect --format '{{join .RepoDigests ","}}' "$im" 2>/dev/null | sed 's/[^,]*@//g')
+    echo "dock $im|$d"
+  done
+fi
 EOS
 )
+tmp=$(mktemp); trap 'rm -f "$tmp"' EXIT
 pct list 2>/dev/null | awk 'NR>1 && $2=="running" {print $1}' | while read -r id; do
   echo "CT $id"
-  timeout 180 pct exec "$id" -- /bin/sh -c "$INNER" 2>/dev/null || echo "err exit=$?"
+  # What a container prints is not trusted: keep only the line types the script itself makes, so a container
+  # cannot add CT/END lines (and so forge the result of another container). At most 64 KB, 200 lines.
+  timeout 180 pct exec "$id" -- /bin/sh -c "$INNER" 2>/dev/null </dev/null | head -c 65536 > "$tmp"; rc=${PIPESTATUS[0]}
+  grep -aE '^(pm=|os=|app |dock )' "$tmp" | head -n 200
+  [ "$rc" -eq 0 ] || echo "err exit=$rc"
   echo "END"
 done
 echo "DONE"
@@ -169,29 +181,16 @@ def remove_command():
 
 
 # ------------------------------------------------------------------ controleren
-class _TofuPolicy:
-    """Eerste keer: hostsleutel onthouden. Daarna moet hij gelijk blijven (anders weigert paramiko)."""
-    def __init__(self, path):
-        self.path = path
-
-    def missing_host_key(self, client, hostname, key):
-        client.get_host_keys().add(hostname, key.get_name(), key)
-        try:
-            client.save_host_keys(self.path)
-        except OSError:
-            pass
-
-
 def _ssh_run(store, host, port, user, timeout=900, on_line=None):
     import paramiko
+    from . import sshtrust
     priv, _ = ensure_key(store)
     kh = os.path.join(store.ssh_dir, "known_hosts")
     if not os.path.exists(kh):
         open(kh, "a").close()
     cl = paramiko.SSHClient()
     cl.load_host_keys(kh)
-    pol = _TofuPolicy(kh)
-    cl.set_missing_host_key_policy(type("P", (paramiko.MissingHostKeyPolicy,), {"missing_host_key": lambda s, c, h, k: pol.missing_host_key(c, h, k)})())
+    cl.set_missing_host_key_policy(sshtrust.RefusePolicy())
     try:
         cl.connect(host, port=port, username=user, pkey=paramiko.Ed25519Key.from_private_key_file(priv),
                    timeout=8, banner_timeout=10, auth_timeout=10, allow_agent=False, look_for_keys=False)
@@ -228,7 +227,7 @@ def parse_output(text):
         line = line.rstrip()
         if line.startswith("CT "):
             try:
-                cur = {"vmid": int(line[3:]), "apps": {}, "pm": None, "count": None, "security": None, "os": None, "error": None}
+                cur = {"vmid": int(line[3:]), "apps": {}, "docker_raw": [], "pm": None, "count": None, "security": None, "os": None, "error": None}
             except ValueError:
                 cur = None
             continue
@@ -253,6 +252,9 @@ def parse_output(text):
             name, ver = line[4:].split("=", 1)
             if re.match(r"^[a-z0-9_.-]{1,40}$", name.lower()):
                 cur["apps"][name.lower()] = ver[:60]
+        elif line.startswith("dock ") and "|" in line and len(cur["docker_raw"]) < 30:
+            img, _, digs = line[5:].partition("|")
+            cur["docker_raw"].append((img.strip()[:200], [d for d in digs.strip().split(",") if d]))
         elif line.startswith("err "):
             cur["error"] = "pct exec mislukt ({})".format(line[4:])
     return guests
@@ -279,7 +281,8 @@ def github_latest(repo, token=None, demo=False, max_age=None):
         return demo_mod.DEMO_LATEST.get(repo)
     with _gh_lock:
         hit = _gh_cache.get(repo)
-    if hit and time.time() - hit[0] < (max_age or GITHUB_CACHE):
+    # een mislukte vraag (bijv. private repo zonder token) maar kort onthouden: na het instellen van het token werkt het snel
+    if hit and time.time() - hit[0] < (max_age or (GITHUB_CACHE if hit[1] else 300)):
         return hit[1]
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "pve-fleet"}
     if token:
@@ -316,7 +319,9 @@ def describe_apps(found, slug, override, token=None, demo=False):
     for name, ver in found.items():
         repo = names_for_slug.get(name) or by_name.get(name)
         main = bool(pairs) and name == pairs[0][0]
-        if override and (main or (not pairs and len(found) == 1)):
+        repo_name = re.sub(r"[^a-z0-9]", "", override.split("/")[-1].lower()) if override else ""
+        same_name = bool(repo_name) and re.sub(r"[^a-z0-9]", "", name.lower()) == repo_name   # versiebestand heet als de repo
+        if override and (main or same_name or (not pairs and len(found) == 1)):
             repo, main = override, True
         if not repo:
             continue
@@ -385,7 +390,10 @@ def check_server(app, server):
             else:
                 text = _ssh_run(store, host, int(st.get("port") or 22), st.get("user") or "root", on_line=cb)
             guests = parse_output(text)
-            res["nodes"][n["name"]] = {"ok": True, "error": None, "checked": time.time(), "count": len(guests)}
+            sv = re.search(r"PVEFLEET 1 \S+ script=(\d+)", text)
+            res["nodes"][n["name"]] = {"ok": True, "error": None, "checked": time.time(), "count": len(guests),
+                                       "script": int(sv.group(1)) if sv else 1,
+                                       "outdated": (int(sv.group(1)) if sv else 1) < SCRIPT_VERSION}
         except PveError as e:
             res["nodes"][n["name"]] = {"ok": False, "error": str(e), "checked": time.time()}
             continue
@@ -409,10 +417,11 @@ def check_server(app, server):
             gres["node"] = n["name"]
             gres["checked"] = time.time()
             gres["apps"] = describe_apps(gres["apps"], slug, override, token, demo)
+            gres["docker"] = _docker(gres, st, demo)
             res["guests"][str(vmid)] = gres
         prog["phase"] = "containers"
     if vms:
-        _check_vms(c, store, server, vms, res, prog, token, demo)
+        _check_vms(c, store, server, vms, res, prog, token, demo, st)
     # gestopte containers (en VM's, als die gecontroleerd worden): laatste bekende uitslag bewaren (gemarkeerd als oud)
     for vmid, old in prev.items():
         if vmid not in res["guests"] and any(x["vmid"] == int(vmid) and (x["type"] == "lxc" or (want_vms and x["type"] == "qemu"))
@@ -424,7 +433,15 @@ def check_server(app, server):
         store.save()
 
 
-def _check_vms(c, store, server, vms, res, prog, token, demo):
+def _docker(gres, st, demo):
+    """Docker-images in de gast: alleen als dat is aangezet; de ruwe lijst uit het script verdwijnt altijd uit de uitslag."""
+    raw = gres.pop("docker_raw", None) or []
+    if not st.get("docker"):
+        return []
+    return dockercheck.describe(raw, demo)
+
+
+def _check_vms(c, store, server, vms, res, prog, token, demo, st):
     """Draaiende VM's controleren via de guest agent (alleen lezen). Een paar tegelijk, de rest wacht."""
     from concurrent.futures import ThreadPoolExecutor
     from .pve import PvePermissionError
@@ -438,7 +455,7 @@ def _check_vms(c, store, server, vms, res, prog, token, demo):
             return x, None
         prog["current"] = {"vmid": x["vmid"], "name": x.get("name") or str(x["vmid"]), "node": x["node"]}
         try:
-            return x, vmupdates.check_vm(c, x["node"], x["vmid"], inner, parse_output, sleep=(lambda s: time.sleep(0.05)) if demo else time.sleep)
+            return x, vmupdates.check_vm(c, x["node"], x["vmid"], inner, parse_output, windows=bool(st.get("windows")), sleep=(lambda s: time.sleep(0.05)) if demo else time.sleep)
         except PvePermissionError as e:
             perm.append(str(e))
             return x, None
@@ -458,6 +475,7 @@ def _check_vms(c, store, server, vms, res, prog, token, demo):
             gres["node"] = x["node"]
             gres["checked"] = time.time()
             gres["apps"] = describe_apps(gres["apps"], None, override, token, demo)
+            gres["docker"] = _docker(gres, st, demo)
             res["guests"][str(x["vmid"])] = gres
     if perm:
         res["vm_error"] = "geen recht om de guest agent te gebruiken"
@@ -570,6 +588,7 @@ def summary(server, vmid):
     return {"count": gres.get("count"), "security": gres.get("security") or 0, "pm": gres.get("pm"),
             "app": main.get("name") if main else None, "app_update": bool(main and main.get("update")),
             "app_latest": main.get("latest") if main else None, "app_installed": main.get("installed") if main else None,
+            "docker": dockercheck.count_updates(gres.get("docker")),
             "stale": bool(gres.get("stale")), "checked": gres.get("checked"), "error": gres.get("error")}
 
 
@@ -590,7 +609,7 @@ def work_stats(valid=None):
             if valid is not None and str(vmid) not in {str(v) for v in valid[server]}:
                 continue
             pk = gres.get("count") or 0
-            app_upd = any(a.get("update") for a in gres.get("apps") or [])
+            app_upd = any(a.get("update") for a in gres.get("apps") or []) or dockercheck.count_updates(gres.get("docker")) > 0
             if pk > 0 or app_upd:
                 out["containers"] += 1
                 out["packages"] += max(0, pk)
@@ -629,6 +648,8 @@ def api_list():
                          "progress": dict(store.progress[name], now=time.time()) if checking and name in store.progress else None,
                          "checked": res.get("checked"), "nodes": res.get("nodes") or {}, "errors": errors,
                          "group": grp.get("name", name), "kind": grp.get("kind"), "vms": bool(st.get("vms")),
+                         "windows": bool(st.get("windows")), "docker": bool(st.get("docker")),
+                         "script_old": bool(st.get("docker")) and any((v.get("script") or 1) < 2 for v in (res.get("nodes") or {}).values() if v.get("ok")),
                          "vm_error": res.get("vm_error")}
     guests = {}
     for name, res in store.data["results"].items():
@@ -696,6 +717,8 @@ def api_settings(server):
         st = dict(store.settings(server))
         st["enabled"] = bool(body.get("enabled", True))
         st["vms"] = bool(body.get("vms", st.get("vms", False)))
+        st["windows"] = bool(body.get("windows", st.get("windows", False)))
+        st["docker"] = bool(body.get("docker", st.get("docker", False)))
         try:
             st["port"] = max(1, min(65535, int(body.get("port") or st.get("port") or 22)))
         except ValueError:
@@ -728,7 +751,7 @@ def api_repo():
     server, vmid = str(body.get("server", "")), str(body.get("vmid", ""))
     repo = str(body.get("repo") or "").strip()
     repo = re.sub(r"^https?://github\.com/", "", repo).strip("/")
-    if repo and not re.match(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$", repo):
+    if repo and not re.match(r"^(?!\.+/)[A-Za-z0-9_.-]+/(?!\.+$)[A-Za-z0-9_.-]+$", repo):
         return jsonify({"error": "Vul in als eigenaar/repository, bijvoorbeeld jellyfin/jellyfin"}), 400
     store = _store()
     with store.lock:

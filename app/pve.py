@@ -11,6 +11,8 @@ from urllib.parse import quote
 import requests
 import urllib3
 
+from . import tlspin
+
 log = logging.getLogger(__name__)
 
 
@@ -42,18 +44,18 @@ def _message(r):
 
 
 class PveClient:
-    def __init__(self, hosts, token_id, token_secret, port=8006, verify_ssl=False, timeout=10):
+    def __init__(self, hosts, token_id, token_secret, port=8006, verify_ssl=False, timeout=10, fingerprint=None):
         if isinstance(hosts, str):
             hosts = [hosts]
         self.hosts = [h for h in hosts if h]
         self.port = port
-        self.verify = verify_ssl
+        self.pin = fingerprint or None      # pinned SHA-256 of the server certificate (replaces CA checking)
+        self.verify = False if self.pin else verify_ssl
         self.timeout = timeout
         self.active_host = self.hosts[0] if self.hosts else None
-        self.session = requests.Session()
-        self.session.trust_env = False   # geen systeemproxy voor servers in je eigen netwerk
+        self.session = tlspin.session(self.pin)   # geen systeemproxy voor servers in je eigen netwerk
         self.session.headers["Authorization"] = "PVEAPIToken={}={}".format(token_id, token_secret)
-        if not verify_ssl:
+        if not self.verify:
             urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
     def _url(self, host, path):

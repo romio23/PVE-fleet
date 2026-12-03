@@ -99,6 +99,31 @@ valid = {srv: {int(k) for k in res}}
 w = guestupdates.work_stats(valid)
 t("work_stats counts VMs with updates too", w["containers"] >= 2)
 
+# ---- 3b. own app in a VM (private GitHub repo, version file /opt/routeplanner_version.txt)
+apps = guestupdates.describe_apps({"routeplanner": "1.2.0", "noise": "7"}, None, "romio23/routeplanner", None, True)
+t("own app: version file named like the repo is matched, noise ignored", len(apps) == 1 and apps[0]["name"] == "routeplanner" and apps[0]["main"])
+t("own app: v1.3.0 on GitHub > 1.2.0 in the VM = update", apps[0]["latest"] == "v1.3.0" and apps[0]["update"] is True)
+apps = guestupdates.describe_apps({"routeplanner": "1.3.0"}, None, "romio23/routeplanner", None, True)
+t("own app: same version = up to date", apps[0]["update"] is False)
+apps = guestupdates.describe_apps({"routeplanner": "1.2.0"}, None, None, None, True)
+t("no repo set: nothing guessed", apps == [])
+store.data["repos"]["{}/110".format(srv)] = "romio23/routeplanner"
+guestupdates.check_server(app, srv)
+r110 = store.result(srv)["guests"].get("110")
+t("VM 110 through the whole check: app update shown", r110 and r110["apps"] and r110["apps"][0]["update"] is True and guestupdates.summary(srv, 110)["app_update"])
+# a failed GitHub answer (private repo, no token) is only remembered briefly
+guestupdates._gh_cache["x/y"] = (time.time() - 400, None)
+calls = []
+class R:
+    status_code = 404
+    def json(self): return {}
+guestupdates.requests.get = lambda *a, **k: (calls.append(1), R())[1]
+guestupdates.github_latest("x/y", None, False)
+t("failed lookup is retried after 5 minutes, not 12 hours", len(calls) >= 1)
+guestupdates._gh_cache["x/z"] = (time.time() - 400, "v1")
+n0 = len(calls); guestupdates.github_latest("x/z", None, False)
+t("a good answer stays cached for hours", len(calls) == n0)
+
 # ---- 4. permissions: right name per Proxmox version
 t("exec privilege: Proxmox 9", servers_api.exec_priv("9.0.3") == "VM.GuestAgent.Unrestricted")
 t("exec privilege: Proxmox 8", servers_api.exec_priv("8.4.1") == "VM.Monitor")

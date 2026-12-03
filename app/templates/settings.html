@@ -85,6 +85,18 @@
         <div id="pwmsg" style="margin-top:12px"></div>
       </section>
 
+      <section class="card pad" aria-labelledby="tr-title">
+        <h2 id="tr-title" style="font-size:17px;font-weight:600;margin:0 0 8px">Instellingen overzetten</h2>
+        <p class="muted" style="margin:0 0 12px;line-height:1.55">Bewaar de indeling van het Overzicht, de meldingsinstellingen en de update-instellingen per server in een bestand, bijvoorbeeld bij een verhuizing naar een andere computer. Wachtwoorden, API-tokens, pincodes, SSH-sleutels, meldingssleutels en de lijst met servers gaan <strong>niet</strong> mee: die verhuis je met de map <span class="mono">data</span> (zie de README).</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <a class="btn" href="/api/settings/export" download>Instellingen exporteren</a>
+          <label class="sr" for="tr-file">Exportbestand kiezen</label>
+          <input class="input" type="file" id="tr-file" accept="application/json,.json" style="max-width:320px">
+          <button type="button" class="btn primary" id="tr-import" disabled>Importeren</button>
+        </div>
+        <div id="tr-msg" role="status" aria-live="polite" style="margin-top:12px"></div>
+      </section>
+
       <section class="card" style="overflow:hidden">
         <div class="card-head"><h2>Logboek van acties</h2><span class="muted small">laatste 60, nieuwste eerst</span></div>
         <div class="tablewrap"><table class="tbl" style="min-width:700px">
@@ -96,4 +108,5 @@
 </div>
 <script src="{{ url_for('static', filename='vendor/qrcode.js') }}?v={{ version }}"></script>
 <script src="{{ url_for('static', filename='js/settings.js') }}?v={{ version }}"></script>
+<script src="{{ url_for('static', filename='js/transfer.js') }}?v={{ version }}"></script>
 {% endblock %}

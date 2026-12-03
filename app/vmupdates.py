@@ -53,7 +53,19 @@ def _friendly(err):
     return s[:160]
 
 
-def check_vm(c, node, vmid, inner, parse, timeout=EXEC_TIMEOUT, sleep=time.sleep):
+# Windows (experimenteel): alleen tellen wat Windows Update als beschikbaar ziet, niets downloaden of installeren.
+WIN_PS = (
+    "$ErrorActionPreference='Stop';"
+    "try{$r=(New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher().Search(\"IsInstalled=0 and IsHidden=0 and Type='Software'\");"
+    "$n=$r.Updates.Count;$s=0;foreach($u in $r.Updates){if($u.MsrcSeverity -eq 'Critical' -or $u.MsrcSeverity -eq 'Important'){$s++}};"
+    "Write-Output \"pm=winupdate n=$n sec=$s\"}catch{Write-Output 'pm=none n=-1 sec=0'};"
+    "Write-Output ('os='+(Get-CimInstance Win32_OperatingSystem).Caption)"
+)
+WIN_CMD = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", WIN_PS]
+WIN_TIMEOUT = 420       # Windows Update zoeken kan een paar minuten duren
+
+
+def check_vm(c, node, vmid, inner, parse, timeout=EXEC_TIMEOUT, sleep=time.sleep, windows=False):
     """Uitslag van één VM in dezelfde vorm als een container. Geeft None als de VM geen Linux met agent is
     die we moeten tonen. Gooit PvePermissionError als het token de agent niet mag gebruiken."""
     base = "/nodes/{}/qemu/{}".format(node, vmid)
@@ -76,11 +88,14 @@ def check_vm(c, node, vmid, inner, parse, timeout=EXEC_TIMEOUT, sleep=time.sleep
     info = info.get("result", info) if isinstance(info, dict) else {}
     osid = str(info.get("id") or "").lower()
     pretty = str(info.get("pretty-name") or info.get("name") or "")[:80] or None
-    if osid and (osid.startswith("mswindows") or osid in ("freebsd", "openbsd", "netbsd", "macos", "darwin")):
-        # geen pakketbeheer dat we kennen: tonen zonder aantal
+    is_win = osid.startswith("mswindows")
+    if osid and ((is_win and not windows) or osid in ("freebsd", "openbsd", "netbsd", "macos", "darwin")):
+        # geen pakketbeheer dat we kennen (of Windows staat niet aan): tonen zonder aantal
         return {"vmid": vmid, "apps": {}, "pm": None, "count": None, "security": None, "os": pretty, "error": None}
+    if is_win:
+        timeout = max(timeout, WIN_TIMEOUT)
     try:
-        started = c.post(base + "/agent/exec", {"command": ["/bin/sh", "-c", inner]}) or {}
+        started = c.post(base + "/agent/exec", {"command": WIN_CMD if is_win else ["/bin/sh", "-c", inner]}) or {}
         pid = started.get("pid")
         if pid is None:
             raise PveError("guest agent gaf geen proces terug")
@@ -98,7 +113,9 @@ def check_vm(c, node, vmid, inner, parse, timeout=EXEC_TIMEOUT, sleep=time.sleep
         raise
     except PveError as e:
         return {"vmid": vmid, "apps": {}, "pm": None, "count": None, "security": None, "os": pretty, "error": _friendly(e)}
-    out = str(st.get("out-data") or "")
+    # The VM controls this text: keep only the line types the script prints (no CT/END/err lines of its own).
+    lines = [ln for ln in str(st.get("out-data") or "").splitlines() if ln.startswith(("pm=", "os=", "app ", "dock "))][:200]
+    out = "\n".join(lines)
     if "pm=" not in out:
         code = st.get("exitcode")
         return {"vmid": vmid, "apps": {}, "pm": None, "count": None, "security": None, "os": pretty,

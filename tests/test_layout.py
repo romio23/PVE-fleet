@@ -25,7 +25,7 @@ store = app.extensions["settings"]; store.set_admin("admin", "pw-1234567")
 c = app.test_client(); H = {"X-PVEF": "1"}
 t("needs login", c.get("/api/layout/overview").status_code == 401 and c.post("/api/layout/overview", json={}, headers=H).status_code == 401)
 with c.session_transaction() as s:
-    s["user"] = "admin"; s["stamp"] = store.admin_stamp()
+    s["user"] = "admin"; s["stamp"] = store.admin_stamp(); s["sid"] = store.new_session()
 t("default via the API", c.get("/api/layout/overview").get_json() == {"order": DEFAULT, "hidden": []})
 r = c.post("/api/layout/overview", json={"order": ["kpis", "clusters", "trend", "alone", "tasks", "alerts", "backups"], "hidden": ["alerts"]}, headers=H)
 t("save returns the normalised layout", r.status_code == 200 and r.get_json()["order"][1:4] == ["clusters", "trend", "alone"] and r.get_json()["hidden"] == ["alerts"])

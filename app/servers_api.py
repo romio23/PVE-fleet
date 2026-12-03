@@ -28,6 +28,7 @@ def _public(s):
     wol = dict(s.get("wol") or {})
     return {"name": s["name"], "type": s.get("type"), "hosts": s["hosts"], "port": s["port"], "token_id": s["token_id"],
             "has_secret": bool(s.get("token_secret")), "verify_ssl": s["verify_ssl"],
+            "fingerprint": s.get("fingerprint") or "",
             "wol_mac": wol.pop("*", ""), "wol": wol}
 
 
@@ -65,7 +66,8 @@ def api_servers():
 
 # ------------------------------------------------------------------ testen
 def _probe_host(srv, host, out):
-    c = PveClient([host], srv["token_id"], srv["token_secret"], port=srv["port"], verify_ssl=srv["verify_ssl"], timeout=6)
+    c = PveClient([host], srv["token_id"], srv["token_secret"], port=srv["port"], verify_ssl=srv["verify_ssl"], timeout=6,
+                  fingerprint=srv.get("fingerprint"))
     try:
         v = c.get("/version") or {}
         out[host] = {"host": host, "ok": True, "version": v.get("version")}
@@ -90,7 +92,8 @@ def test_server(srv):
         auth = next((h["error"] for h in hosts if "aanmelden" in h.get("error", "") or "rechten" in h.get("error", "")), None)
         out["error"] = auth or first or "geen enkele host antwoordt"
         return out
-    c = PveClient(good, srv["token_id"], srv["token_secret"], port=srv["port"], verify_ssl=srv["verify_ssl"], timeout=8)
+    c = PveClient(good, srv["token_id"], srv["token_secret"], port=srv["port"], verify_ssl=srv["verify_ssl"], timeout=8,
+                  fingerprint=srv.get("fingerprint"))
     try:
         status = c.get("/cluster/status") or []
     except PvePermissionError as e:

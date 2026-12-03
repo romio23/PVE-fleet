@@ -132,7 +132,7 @@ store = app.extensions["settings"]; store.set_admin("admin", "pw-1234567")
 c = app.test_client()
 t("page needs login", c.get("/notifications").status_code == 302 and c.get("/api/notify").status_code == 401)
 with c.session_transaction() as s:
-    s["user"] = "admin"; s["stamp"] = store.admin_stamp()
+    s["user"] = "admin"; s["stamp"] = store.admin_stamp(); s["sid"] = store.new_session()
 H1 = {"X-PVEF": "1"}
 t("page loads", c.get("/notifications").status_code == 200 and b"notifications.js" in c.get("/notifications").data)
 j = c.get("/api/notify").get_json(); t("GET hides secrets", j["channels"]["webhook"]["secret_set"] in (True, False) and j["channels"]["prowl"]["apikey"] == "")

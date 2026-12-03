@@ -94,8 +94,9 @@
   var ANSI = /\x1b\[[0-9;?]*[ -\/]*[@-~]|\x1b\][^\x07\x1b]*(\x07|\x1b\\)|\x1b[()][0-9A-Za-z]|\x1b[=>]|\r/g;
   // Commando meteen invoeren zodra er een root-prompt staat (eindigt op #). Bij 'login:' wachten
   // tot je zelf ingelogd bent; een gewone gebruiker ($) krijgt het commando niet.
+  function autoAllowed() { return !!$('upgrade') && $('upgrade').getAttribute('data-auto') === '1'; }
   function watchPrompt(chunk) {
-    if (!$('upgrade') || autoUpgradeDone) return;
+    if (!autoAllowed() || autoUpgradeDone) return;
     tail = (tail + chunk.replace(ANSI, '')).slice(-400);
     clearTimeout(promptTimer);
     if (/(^|\n)[^\n]*\S#\s?$/.test(tail)) {
@@ -106,7 +107,7 @@
     }
   }
   function autoRun() {
-    if (autoUpgradeDone || !$('upgrade')) return;
+    if (autoUpgradeDone || !autoAllowed()) return;
     autoUpgradeDone = true;
     clearTimeout(autoTimer); clearTimeout(promptTimer);
     var app = $('upgrade').getAttribute('data-app') === '1';
@@ -146,7 +147,7 @@
       $('paste').disabled = false;
       if ($('upgrade')) $('upgrade').disabled = false;
       sendSize();
-      if ($('upgrade') && lastRoot && !autoUpgradeDone) {
+      if (autoAllowed() && lastRoot && !autoUpgradeDone) {
         // Root-sessie: geen inlogprompt. Normaal herkent watchPrompt de prompt; lukt dat niet
         // (een bijzondere prompt), dan na een paar seconden toch invoeren.
         clearTimeout(autoTimer);
