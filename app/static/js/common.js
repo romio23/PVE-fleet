@@ -283,14 +283,29 @@ var PF = (function () {
     }, 1500);
   }
   /* IP-adres in een tabel: eerste adres, met de rest in de tooltip. */
-  function ipCell(ips, src) {
+  /* Adres waarop de app bereikbaar is: web = {scheme, port, path, src} (poort van het script of zelf ingevuld). */
+  function webHost(ips) {
+    var v4 = (ips || []).filter(function (x) { return /^\d{1,3}(\.\d{1,3}){3}$/.test(x); })[0];
+    if (v4) return v4;
+    var v6 = (ips || []).filter(function (x) { return /^[0-9a-f:]+$/i.test(x) && x.indexOf(':') >= 0; })[0];
+    return v6 ? '[' + v6 + ']' : null;
+  }
+  function webUrl(ips, web) {
+    var h = web && webHost(ips);
+    if (!h || (web.scheme !== 'http' && web.scheme !== 'https') || !(web.port >= 1 && web.port <= 65535)) return null;
+    return web.scheme + '://' + h + ':' + web.port + (/^\/[A-Za-z0-9._~\/-]*$/.test(web.path || '') ? web.path : '');
+  }
+  function ipCell(ips, src, web, running) {
     ips = ips || [];
     if (!ips.length) return '<span class="muted">—</span>';
     var tip = ips.join(', ') + (src === 'config' ? ' (vast adres uit de configuratie)' : (src === 'cache' ? ' (laatst bekende adres; de node is offline)' : ''));
+    var url = running === false ? null : webUrl(ips, web);
+    if (url) return '<a class="mono ipaddr" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" title="Open ' + esc(url) + (web.src === 'script' ? ' (standaardpoort van het script)' : '') + '">' + esc(ips[0]) + ':' + web.port + ' ↗</a>' +
+      (ips.length > 1 ? ' <span class="small muted" title="' + esc(tip) + '">+' + (ips.length - 1) + '</span>' : '');
     return '<span class="mono ipaddr" title="' + esc(tip) + '">' + esc(ips[0]) + '</span>' +
       (ips.length > 1 ? ' <span class="small muted" title="' + esc(tip) + '">+' + (ips.length - 1) + '</span>' : '');
   }
-  return { openUpgrade: openUpgrade, ipCell: ipCell, seenNote: seenNote, COLORS: COLORS, errorHint: errorHint, navCounts: navCounts, consoleUrl: consoleUrl, openConsole: openConsole, esc: esc, bytes: bytes, rate: rate, pct: pct, uptime: uptime, clock: clock, when: when, since: since,
+  return { openUpgrade: openUpgrade, ipCell: ipCell, webUrl: webUrl, seenNote: seenNote, COLORS: COLORS, errorHint: errorHint, navCounts: navCounts, consoleUrl: consoleUrl, openConsole: openConsole, esc: esc, bytes: bytes, rate: rate, pct: pct, uptime: uptime, clock: clock, when: when, since: since,
     level: level, statusInfo: statusInfo, dotStatus: dotStatus, barCell: barCell, spark: spark, last: last, getJSON: getJSON,
     postJSON: postJSON, send: send, poll: poll, nodeUrl: nodeUrl, guestUrl: guestUrl, alertItem: alertItem, bindAcks: bindAcks,
     taskName: taskName, taskResult: taskResult, isConsoleTask: isConsoleTask, visibleTasks: visibleTasks, toggleConsoleTasks: toggleConsoleTasks };

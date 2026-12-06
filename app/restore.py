@@ -28,6 +28,7 @@ bp = Blueprint("restore", __name__)
 POLL_SECONDS = 2.0          # hoe vaak de taak wordt bekeken (tests zetten dit lager)
 MAX_WAIT = 6 * 3600         # een restore van een grote VM kan lang duren
 MAX_JOBS = 20
+WARN_NOTE = " (Proxmox gaf waarschuwingen bij het terugzetten; zie de taaklog in Proxmox)"
 BRIDGE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$")
 STORAGE_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$")
 NET_KEY_RE = re.compile(r"^net\d{1,2}$")
@@ -335,7 +336,10 @@ def _wait_task(c, node, upid, job, what):
             time.sleep(POLL_SECONDS)
             continue
         if st.get("status") == "stopped":
-            ok = st.get("exitstatus") == "OK"
+            ex = str(st.get("exitstatus") or "")
+            ok = ex == "OK" or ex.startswith("WARNINGS")     # Proxmox: de taak is gelukt, met waarschuwingen
+            if ex.startswith("WARNINGS") and isinstance(job, dict):
+                job["warnings"] = True
             try:
                 rows = c.get("/nodes/{}/tasks/{}/log".format(q(node), q(upid)), {"start": 0, "limit": 500}) or []
             except PveError:
@@ -386,8 +390,9 @@ def _finish(job, c, collector):
             except PveError as e:
                 _end(job, "warn", "Teruggezet als {} {}, maar starten lukte niet: {}".format("CT" if kind == "lxc" else "VM", vmid, str(e)[:200]))
                 return
-        _end(job, "done", "{} {} is teruggezet{}{}".format(
-            "CT" if kind == "lxc" else "VM", vmid, ", netwerk aangepast" if job["nets"] else "", ", gestart" if job["start"] else ""))
+        _end(job, "done", "{} {} is teruggezet{}{}{}".format(
+            "CT" if kind == "lxc" else "VM", vmid, ", netwerk aangepast" if job["nets"] else "", ", gestart" if job["start"] else "",
+            WARN_NOTE if job.get("warnings") else ""))
     except Exception as e:  # noqa: BLE001 - een achtergrondtaak mag nooit stil sterven
         log.exception("restore")
         _end(job, "error", "Onverwachte fout: {}".format(e))
@@ -398,19 +403,34 @@ def _finish(job, c, collector):
             log.exception("refresh na restore")
 
 
-def _end(job, state, message):
+def _end(job, state, message, action="restore_done"):
     job["state"], job["message"], job["ended"] = state, message, int(time.time())
     try:
         from .actions import audit
-        audit({"who": job["who"], "action": "restore_done", "server": job["server"], "node": job["node"], "vmid": job["vmid"],
+        audit({"who": job["who"], "action": action, "server": job["server"], "node": job["node"], "vmid": job["vmid"],
                "label": message, "ok": state == "done", "error": None if state == "done" else message})
     except Exception:  # noqa: BLE001
         log.exception("audit")
 
 
 def _public(job):
-    return {k: job[k] for k in ("id", "server", "name", "node", "type", "vmid", "src_vmid", "state", "message", "started", "ended",
-                                "upid", "volid", "storage", "start", "nets", "who")}
+    out = {k: job[k] for k in ("id", "server", "name", "node", "type", "vmid", "src_vmid", "state", "message", "started", "ended",
+                               "upid", "volid", "storage", "start", "nets", "who")}
+    out.update({k: job[k] for k in ("migrate", "from_server", "from_node", "from_vmid") if k in job})
+    return out
+
+
+def add_job(job):
+    """Een taak in de lijst van de pagina Terugzetten zetten (ook voor verhuizen naar een ander cluster)."""
+    with _jobs_lock:
+        _jobs[job["id"]] = job
+        while len(_jobs) > MAX_JOBS:
+            _jobs.popitem(last=False)
+
+
+def jobs_snapshot():
+    with _jobs_lock:
+        return list(_jobs.values())
 
 
 def _restore_cmds(server):

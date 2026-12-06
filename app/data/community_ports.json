@@ -1,0 +1,3297 @@
+{
+"2fauth": [
+"http",
+80,
+""
+],
+"8mblocal": [
+"http",
+8001,
+""
+],
+"9router": [
+"http",
+20128,
+"/dashboard"
+],
+"activepieces": [
+"http",
+80,
+""
+],
+"actualbudget": [
+"https",
+5006,
+""
+],
+"adguard": [
+"http",
+3000,
+""
+],
+"adventurelog": [
+"http",
+3000,
+""
+],
+"affine": [
+"http",
+3010,
+"/admin"
+],
+"agentdvr": [
+"http",
+8090,
+""
+],
+"agentgateway": [
+"http",
+4000,
+"/ui"
+],
+"aiostreams": [
+"http",
+3000,
+""
+],
+"airtrail": [
+"http",
+3000,
+""
+],
+"alexandrie": [
+"http",
+80,
+""
+],
+"alpine-cinny": [
+"http",
+8080,
+""
+],
+"alpine-it-tools": [
+"http",
+80,
+""
+],
+"alpine-komodo": [
+"http",
+9120,
+""
+],
+"alpine-nextcloud": [
+"https",
+443,
+""
+],
+"alpine-redlib": [
+"http",
+5252,
+""
+],
+"alpine-wakapi": [
+"http",
+3000,
+""
+],
+"ampache": [
+"http",
+80,
+"/install.php"
+],
+"anchor": [
+"http",
+3000,
+""
+],
+"anki-sync-server": [
+"http",
+8080,
+"/health"
+],
+"anubis": [
+"http",
+8923,
+""
+],
+"anythingllm": [
+"http",
+3001,
+""
+],
+"anytype-server": [
+"http",
+33010,
+""
+],
+"apache-airflow": [
+"http",
+8080,
+""
+],
+"apache-couchdb": [
+"http",
+5984,
+"/_utils/"
+],
+"apache-guacamole": [
+"http",
+8080,
+"/guacamole"
+],
+"apache-tika": [
+"http",
+9998,
+""
+],
+"apache-tomcat": [
+"http",
+8080,
+""
+],
+"apprise-api": [
+"http",
+8000,
+""
+],
+"apt-cacher-ng": [
+"http",
+3142,
+"/acng-report.html"
+],
+"archivebox": [
+"http",
+8000,
+"/admin/"
+],
+"argus": [
+"http",
+8080,
+""
+],
+"aria2": [
+"http",
+6880,
+""
+],
+"audiobookshelf": [
+"http",
+13378,
+""
+],
+"audiomuse-ai": [
+"http",
+8000,
+""
+],
+"aurral": [
+"http",
+3001,
+""
+],
+"authelia": [
+"http",
+9091,
+""
+],
+"authentik": [
+"https",
+9443,
+""
+],
+"autobrr": [
+"http",
+7474,
+""
+],
+"autocaliweb": [
+"http",
+8083,
+""
+],
+"babybuddy": [
+"http",
+80,
+""
+],
+"backrest": [
+"http",
+9898,
+""
+],
+"baikal": [
+"http",
+80,
+""
+],
+"bambuddy": [
+"http",
+8000,
+""
+],
+"bar-assistant": [
+"http",
+80,
+""
+],
+"baserow": [
+"http",
+3000,
+""
+],
+"bazarr": [
+"http",
+6767,
+""
+],
+"beaverhabits": [
+"http",
+8080,
+"/register"
+],
+"bentopdf": [
+"https",
+8443,
+""
+],
+"beszel": [
+"http",
+8090,
+""
+],
+"bichon": [
+"http",
+15630,
+""
+],
+"bifrost": [
+"http",
+8080,
+""
+],
+"birdnet-go": [
+"http",
+8080,
+""
+],
+"bitfocus-companion": [
+"http",
+8000,
+""
+],
+"bitmagnet": [
+"http",
+3333,
+""
+],
+"blinko": [
+"http",
+1111,
+""
+],
+"blocky": [
+"http",
+80,
+""
+],
+"bookorbit": [
+"http",
+3000,
+""
+],
+"bookstack": [
+"http",
+80,
+""
+],
+"borg-ui": [
+"http",
+8081,
+""
+],
+"budget-board": [
+"http",
+80,
+""
+],
+"budibase": [
+"http",
+80,
+""
+],
+"bugsink": [
+"http",
+8000,
+""
+],
+"bulwark": [
+"http",
+3000,
+""
+],
+"bunkerweb": [
+"http",
+80,
+"/setup"
+],
+"byparr": [
+"http",
+8191,
+""
+],
+"bytechef": [
+"http",
+8080,
+""
+],
+"bytestash": [
+"http",
+3000,
+""
+],
+"caddy": [
+"http",
+80,
+""
+],
+"calagopus": [
+"http",
+8000,
+""
+],
+"calibre-web": [
+"http",
+8083,
+""
+],
+"casaos": [
+"http",
+80,
+""
+],
+"casdoor": [
+"http",
+8000,
+""
+],
+"certimate": [
+"http",
+8090,
+""
+],
+"certmate": [
+"http",
+8000,
+""
+],
+"changedetection": [
+"http",
+5000,
+""
+],
+"channels": [
+"http",
+8089,
+""
+],
+"chartdb": [
+"https",
+443,
+""
+],
+"chatto": [
+"http",
+4000,
+""
+],
+"chatwoot": [
+"http",
+3000,
+""
+],
+"checkmate": [
+"http",
+80,
+""
+],
+"checkmk": [
+"http",
+80,
+"/monitoring"
+],
+"chevereto": [
+"http",
+80,
+""
+],
+"chirpstack": [
+"http",
+8080,
+""
+],
+"chroma": [
+"http",
+8000,
+"/docs"
+],
+"cinephage": [
+"http",
+3000,
+""
+],
+"cleanuparr": [
+"http",
+11011,
+""
+],
+"clickhouse": [
+"http",
+8123,
+""
+],
+"cliproxyapi": [
+"http",
+8317,
+"/management.html"
+],
+"cloudpanel": [
+"https",
+8443,
+""
+],
+"cloudreve": [
+"http",
+5212,
+""
+],
+"cockpit": [
+"http",
+9090,
+""
+],
+"coder": [
+"http",
+3000,
+""
+],
+"colanode": [
+"https",
+4000,
+""
+],
+"comfyui": [
+"http",
+8188,
+""
+],
+"commafeed": [
+"http",
+8082,
+""
+],
+"configarr": [
+"http",
+8989,
+""
+],
+"convertx": [
+"http",
+3000,
+""
+],
+"convex": [
+"http",
+6791,
+""
+],
+"cookcli": [
+"http",
+9080,
+""
+],
+"cosmos": [
+"http",
+80,
+""
+],
+"crafty-controller": [
+"https",
+8443,
+""
+],
+"cronicle": [
+"http",
+3012,
+""
+],
+"cross-seed": [
+"http",
+2468,
+""
+],
+"cryptpad": [
+"http",
+3000,
+""
+],
+"cyberchef": [
+"http",
+80,
+""
+],
+"cypht": [
+"http",
+80,
+""
+],
+"dagu": [
+"http",
+8080,
+""
+],
+"dashy": [
+"http",
+4000,
+""
+],
+"databasement": [
+"http",
+80,
+""
+],
+"databasus": [
+"http",
+80,
+""
+],
+"dawarich": [
+"http",
+3000,
+""
+],
+"ddns-updater": [
+"http",
+8000,
+""
+],
+"deconz": [
+"http",
+80,
+""
+],
+"decypharr": [
+"http",
+8282,
+""
+],
+"deemix": [
+"http",
+6595,
+""
+],
+"defguard": [
+"http",
+8000,
+""
+],
+"degoog": [
+"http",
+4444,
+""
+],
+"deluge": [
+"http",
+8112,
+""
+],
+"directus": [
+"http",
+8055,
+""
+],
+"discopanel": [
+"http",
+8080,
+""
+],
+"discourse": [
+"http",
+80,
+""
+],
+"dispatcharr": [
+"http",
+9191,
+""
+],
+"dockge": [
+"http",
+5001,
+""
+],
+"docling-serve": [
+"http",
+5001,
+""
+],
+"docmost": [
+"http",
+3000,
+""
+],
+"docspell": [
+"http",
+7880,
+""
+],
+"docuseal": [
+"http",
+3000,
+""
+],
+"dokploy": [
+"http",
+3000,
+""
+],
+"dokuwiki": [
+"http",
+80,
+""
+],
+"dolibarr": [
+"http",
+80,
+"/dolibarr/install"
+],
+"domain-locker": [
+"http",
+3000,
+""
+],
+"domain-monitor": [
+"http",
+80,
+""
+],
+"donetick": [
+"http",
+2021,
+""
+],
+"downtify": [
+"http",
+8000,
+""
+],
+"drawdb": [
+"http",
+3000,
+""
+],
+"drawio": [
+"http",
+8080,
+"/draw"
+],
+"dreeve": [
+"http",
+8080,
+""
+],
+"droppedneedle": [
+"http",
+8688,
+""
+],
+"duplicati": [
+"http",
+8200,
+""
+],
+"dynacat": [
+"http",
+8080,
+""
+],
+"elasticsearch": [
+"http",
+9200,
+""
+],
+"elementsynapse": [
+"http",
+8008,
+""
+],
+"emby": [
+"http",
+8096,
+""
+],
+"emdash": [
+"http",
+4321,
+""
+],
+"emqx": [
+"http",
+18083,
+""
+],
+"endurain": [
+"http",
+8080,
+""
+],
+"engram": [
+"https",
+443,
+"/dashboard/"
+],
+"erpnext": [
+"http",
+80,
+""
+],
+"ersatztv": [
+"http",
+8409,
+""
+],
+"espconnect": [
+"https",
+443,
+""
+],
+"esphome": [
+"http",
+6052,
+""
+],
+"espocrm": [
+"http",
+80,
+""
+],
+"etherpad": [
+"http",
+9001,
+""
+],
+"euro-office": [
+"http",
+80,
+""
+],
+"evcc": [
+"http",
+7070,
+""
+],
+"excalidash": [
+"http",
+6767,
+""
+],
+"excalidraw": [
+"http",
+3000,
+""
+],
+"ezbookkeeping": [
+"https",
+443,
+""
+],
+"faraday": [
+"http",
+5985,
+""
+],
+"feishin": [
+"http",
+9180,
+""
+],
+"fhem": [
+"http",
+8083,
+""
+],
+"fileflows": [
+"http",
+19200,
+""
+],
+"firecrawl": [
+"http",
+3002,
+""
+],
+"firefly": [
+"http",
+80,
+""
+],
+"firefox-syncserver": [
+"http",
+8000,
+"/1.0/sync/1.5"
+],
+"fireshare": [
+"http",
+80,
+""
+],
+"fladder": [
+"http",
+80,
+""
+],
+"flame": [
+"http",
+5005,
+""
+],
+"flaresolverr": [
+"http",
+8191,
+""
+],
+"flatnotes": [
+"http",
+8080,
+""
+],
+"fleet": [
+"http",
+8080,
+""
+],
+"floppy": [
+"http",
+8000,
+""
+],
+"fluid-calendar": [
+"http",
+3000,
+""
+],
+"fmd-server": [
+"https",
+8443,
+""
+],
+"foldergram": [
+"http",
+4141,
+""
+],
+"forgejo": [
+"http",
+3000,
+""
+],
+"formbricks": [
+"http",
+3000,
+""
+],
+"freepbx": [
+"http",
+80,
+""
+],
+"freescout": [
+"http",
+80,
+""
+],
+"freshrss": [
+"http",
+80,
+""
+],
+"frigate": [
+"http",
+5000,
+""
+],
+"fumadocs": [
+"http",
+3000,
+""
+],
+"garage": [
+"http",
+3900,
+""
+],
+"gatus": [
+"http",
+8080,
+""
+],
+"geopulse": [
+"http",
+80,
+""
+],
+"ghostfolio": [
+"http",
+3333,
+""
+],
+"gitea": [
+"http",
+3000,
+""
+],
+"gitea-mirror": [
+"http",
+4321,
+""
+],
+"gitlab": [
+"http",
+80,
+""
+],
+"glance": [
+"http",
+8080,
+""
+],
+"globaleaks": [
+"https",
+443,
+""
+],
+"glpi": [
+"http",
+80,
+""
+],
+"gluetun": [
+"http",
+8000,
+""
+],
+"go2rtc": [
+"http",
+1984,
+""
+],
+"goatcounter": [
+"http",
+8080,
+""
+],
+"godoxy": [
+"https",
+443,
+""
+],
+"gogs": [
+"http",
+3000,
+""
+],
+"gokapi": [
+"http",
+53842,
+"/setup"
+],
+"gopeed": [
+"http",
+9999,
+""
+],
+"gotenberg": [
+"http",
+3000,
+"/health"
+],
+"gotify": [
+"http",
+80,
+""
+],
+"grafana": [
+"http",
+3000,
+""
+],
+"gramps-web": [
+"http",
+5000,
+""
+],
+"grav": [
+"http",
+80,
+""
+],
+"graylog": [
+"http",
+9000,
+""
+],
+"grimmory": [
+"http",
+6060,
+""
+],
+"grist": [
+"http",
+8484,
+""
+],
+"grocy": [
+"http",
+80,
+""
+],
+"guardian": [
+"http",
+3000,
+""
+],
+"gwn-manager": [
+"https",
+8443,
+""
+],
+"hammer": [
+"http",
+8080,
+""
+],
+"haproxy": [
+"http",
+8404,
+""
+],
+"hatchet": [
+"http",
+8888,
+""
+],
+"headscale": [
+"http",
+80,
+"/admin/"
+],
+"healthchecks": [
+"https",
+443,
+""
+],
+"hedgedoc": [
+"http",
+3000,
+""
+],
+"heimdall-dashboard": [
+"http",
+7990,
+""
+],
+"hindsight": [
+"http",
+8888,
+"/docs"
+],
+"homarr": [
+"http",
+7575,
+""
+],
+"homeassistant": [
+"http",
+8123,
+""
+],
+"homebox": [
+"http",
+7745,
+""
+],
+"homebridge": [
+"http",
+8581,
+""
+],
+"homelable": [
+"http",
+3000,
+""
+],
+"homepage": [
+"http",
+3000,
+""
+],
+"homer": [
+"http",
+8010,
+""
+],
+"hometube": [
+"http",
+8501,
+""
+],
+"honcho": [
+"http",
+8000,
+""
+],
+"hoodik": [
+"http",
+5443,
+"/auth/register"
+],
+"hortusfox": [
+"http",
+80,
+""
+],
+"hyperhdr": [
+"http",
+8090,
+""
+],
+"hyperion": [
+"http",
+8090,
+""
+],
+"ideon": [
+"http",
+3000,
+""
+],
+"ignis": [
+"https",
+443,
+""
+],
+"igotify": [
+"http",
+80,
+""
+],
+"immich": [
+"http",
+2283,
+""
+],
+"immichframe": [
+"http",
+8080,
+""
+],
+"infisical": [
+"http",
+8080,
+""
+],
+"influxdb": [
+"http",
+80,
+""
+],
+"inngest": [
+"http",
+8288,
+""
+],
+"inventree": [
+"http",
+80,
+""
+],
+"investbrain": [
+"http",
+8000,
+""
+],
+"invidious": [
+"http",
+3000,
+""
+],
+"invoiceninja": [
+"http",
+8080,
+"/setup"
+],
+"invoiceshelf": [
+"http",
+80,
+""
+],
+"iobroker": [
+"http",
+8081,
+""
+],
+"ironclaw": [
+"http",
+3000,
+""
+],
+"itsm-ng": [
+"http",
+80,
+""
+],
+"iventoy": [
+"http",
+26000,
+""
+],
+"jackett": [
+"http",
+9117,
+""
+],
+"jdownloader": [
+"http",
+6080,
+"/vnc.html"
+],
+"jellyfin": [
+"http",
+8096,
+""
+],
+"jellyseerr": [
+"http",
+5055,
+""
+],
+"jenkins": [
+"http",
+8080,
+""
+],
+"joplin-server": [
+"http",
+22300,
+""
+],
+"jotty": [
+"http",
+3000,
+""
+],
+"journiv": [
+"http",
+8000,
+""
+],
+"jumpserver": [
+"http",
+80,
+""
+],
+"jupyternotebook": [
+"http",
+8888,
+""
+],
+"kan": [
+"http",
+3000,
+""
+],
+"kaneo": [
+"http",
+5173,
+""
+],
+"kapowarr": [
+"http",
+5656,
+""
+],
+"karakeep": [
+"http",
+3000,
+""
+],
+"kasm": [
+"https",
+443,
+""
+],
+"kavita": [
+"http",
+5000,
+""
+],
+"keeper": [
+"http",
+3000,
+""
+],
+"keycloak": [
+"http",
+8080,
+"/admin"
+],
+"kima-hub": [
+"http",
+3030,
+""
+],
+"kimai": [
+"http",
+80,
+""
+],
+"kitchenowl": [
+"http",
+80,
+""
+],
+"kiwix": [
+"http",
+8080,
+""
+],
+"koel": [
+"http",
+80,
+""
+],
+"koffan": [
+"http",
+3000,
+""
+],
+"koillection": [
+"http",
+80,
+""
+],
+"kometa": [
+"http",
+7171,
+""
+],
+"komga": [
+"http",
+25600,
+""
+],
+"komodo": [
+"http",
+9120,
+""
+],
+"kopia": [
+"https",
+51515,
+""
+],
+"kubo": [
+"http",
+5001,
+"/webui"
+],
+"kutt": [
+"https",
+443,
+""
+],
+"kyoo": [
+"https",
+443,
+""
+],
+"langflow": [
+"http",
+7860,
+""
+],
+"langfuse": [
+"http",
+3000,
+""
+],
+"languagetool": [
+"http",
+8081,
+"/v2"
+],
+"lazylibrarian": [
+"http",
+5299,
+""
+],
+"leafwiki": [
+"http",
+8080,
+""
+],
+"leantime": [
+"http",
+80,
+"/install"
+],
+"lemonade-server": [
+"http",
+13305,
+""
+],
+"librechat": [
+"http",
+3080,
+""
+],
+"libredbstudio": [
+"http",
+3000,
+""
+],
+"librenms": [
+"http",
+80,
+""
+],
+"librespeed-rust": [
+"http",
+8080,
+""
+],
+"libretranslate": [
+"http",
+5000,
+""
+],
+"lidarr": [
+"http",
+8686,
+""
+],
+"lidify": [
+"http",
+5000,
+""
+],
+"limesurvey": [
+"http",
+80,
+""
+],
+"lingarr": [
+"http",
+9876,
+""
+],
+"linkding": [
+"http",
+9090,
+""
+],
+"linkstack": [
+"http",
+80,
+""
+],
+"linkwarden": [
+"http",
+3000,
+""
+],
+"listenarr": [
+"http",
+4545,
+""
+],
+"listmonk": [
+"http",
+9000,
+""
+],
+"livebook": [
+"http",
+8080,
+""
+],
+"lldap": [
+"http",
+17170,
+""
+],
+"lobehub": [
+"http",
+3210,
+""
+],
+"localagi": [
+"http",
+3000,
+""
+],
+"localai": [
+"http",
+8080,
+""
+],
+"logseq": [
+"http",
+80,
+""
+],
+"loki": [
+"http",
+3100,
+""
+],
+"lubelogger": [
+"http",
+5000,
+""
+],
+"lychee": [
+"http",
+80,
+""
+],
+"lyrionmusicserver": [
+"http",
+9000,
+""
+],
+"mafl": [
+"http",
+3000,
+""
+],
+"magicmirror": [
+"http",
+8080,
+""
+],
+"mail-archiver": [
+"http",
+5000,
+""
+],
+"mailpit": [
+"http",
+8025,
+""
+],
+"maintainerr": [
+"http",
+6246,
+""
+],
+"managemydamnlife": [
+"http",
+3000,
+""
+],
+"manyfold": [
+"http",
+80,
+""
+],
+"marimo": [
+"http",
+2718,
+""
+],
+"martin": [
+"http",
+3000,
+""
+],
+"mastodon": [
+"http",
+80,
+""
+],
+"mathesar": [
+"http",
+8000,
+""
+],
+"matomo": [
+"http",
+80,
+""
+],
+"matter-hub": [
+"http",
+8482,
+""
+],
+"matterbridge": [
+"http",
+8283,
+""
+],
+"matterjs-server": [
+"http",
+5580,
+""
+],
+"mattermost": [
+"http",
+8065,
+""
+],
+"mealie": [
+"http",
+9000,
+""
+],
+"mediamanager": [
+"http",
+8000,
+""
+],
+"medusa": [
+"http",
+8081,
+""
+],
+"meilisearch": [
+"http",
+7700,
+""
+],
+"memos": [
+"http",
+9030,
+""
+],
+"meshcentral": [
+"http",
+80,
+""
+],
+"metabase": [
+"http",
+3000,
+""
+],
+"metube": [
+"http",
+8081,
+""
+],
+"minarca": [
+"http",
+8080,
+""
+],
+"mini-qr": [
+"http",
+80,
+""
+],
+"miniflux": [
+"http",
+8080,
+""
+],
+"minthcm": [
+"http",
+80,
+""
+],
+"monica": [
+"http",
+80,
+""
+],
+"motioneye": [
+"http",
+8765,
+""
+],
+"musicgrabber": [
+"http",
+8080,
+""
+],
+"myip": [
+"http",
+18966,
+""
+],
+"mylar3": [
+"http",
+8090,
+""
+],
+"myspeed": [
+"http",
+5216,
+""
+],
+"n8n": [
+"http",
+5678,
+""
+],
+"nagios": [
+"http",
+80,
+"/nagios"
+],
+"nametag": [
+"http",
+3000,
+""
+],
+"navidrome": [
+"http",
+4533,
+""
+],
+"neko": [
+"http",
+8080,
+""
+],
+"neo4j": [
+"http",
+7474,
+""
+],
+"netalertx": [
+"http",
+20211,
+""
+],
+"netboot-xyz": [
+"http",
+80,
+""
+],
+"netbox": [
+"https",
+443,
+""
+],
+"netronome": [
+"http",
+7575,
+""
+],
+"netvisor": [
+"http",
+60072,
+""
+],
+"networkoptimizer": [
+"http",
+8042,
+""
+],
+"new-api": [
+"http",
+3000,
+""
+],
+"nextcloudpi": [
+"http",
+80,
+""
+],
+"nexterm": [
+"http",
+6989,
+""
+],
+"nextexplorer": [
+"http",
+3000,
+""
+],
+"nextpvr": [
+"http",
+8866,
+""
+],
+"nezha": [
+"http",
+8008,
+""
+],
+"nginx-ui": [
+"http",
+9000,
+""
+],
+"nginxproxymanager": [
+"http",
+81,
+""
+],
+"nightingale": [
+"http",
+17000,
+""
+],
+"nightscout": [
+"http",
+1337,
+""
+],
+"nocobase": [
+"http",
+13000,
+""
+],
+"node-red": [
+"http",
+1880,
+""
+],
+"nodebb": [
+"http",
+4567,
+""
+],
+"nodecast-tv": [
+"http",
+3000,
+""
+],
+"nogon": [
+"http",
+4433,
+""
+],
+"norish": [
+"http",
+3000,
+""
+],
+"notediscovery": [
+"http",
+8000,
+""
+],
+"notemark": [
+"http",
+8080,
+""
+],
+"notifiarr": [
+"http",
+5454,
+""
+],
+"npmplus": [
+"https",
+81,
+""
+],
+"ntfy": [
+"http",
+80,
+""
+],
+"ntopng": [
+"http",
+3000,
+""
+],
+"nxwitness": [
+"http",
+7001,
+""
+],
+"nzbget": [
+"http",
+6789,
+""
+],
+"obico": [
+"http",
+3334,
+""
+],
+"obsidian-livesync": [
+"http",
+5984,
+"/_utils/"
+],
+"octoprint": [
+"http",
+5000,
+""
+],
+"odoo": [
+"http",
+8069,
+""
+],
+"ollama": [
+"http",
+11434,
+""
+],
+"omada": [
+"https",
+8043,
+""
+],
+"ombi": [
+"http",
+5000,
+""
+],
+"omniroute": [
+"http",
+20128,
+""
+],
+"omnitools": [
+"http",
+80,
+""
+],
+"omv": [
+"http",
+80,
+""
+],
+"onedev": [
+"http",
+6610,
+""
+],
+"onlyoffice": [
+"http",
+8083,
+""
+],
+"open-archiver": [
+"http",
+3000,
+""
+],
+"openbao": [
+"https",
+8200,
+""
+],
+"opengist": [
+"http",
+6157,
+""
+],
+"opengym": [
+"http",
+80,
+""
+],
+"openhab": [
+"https",
+8443,
+""
+],
+"openlist": [
+"http",
+5244,
+""
+],
+"openobserve": [
+"http",
+5080,
+""
+],
+"openproject": [
+"http",
+80,
+"/openproject"
+],
+"openthread-br": [
+"http",
+80,
+""
+],
+"openviking": [
+"http",
+1933,
+"/studio"
+],
+"openwa": [
+"http",
+2785,
+""
+],
+"openwebui": [
+"http",
+8080,
+""
+],
+"openziti-controller": [
+"https",
+443,
+""
+],
+"organizr": [
+"http",
+80,
+""
+],
+"ots": [
+"https",
+443,
+""
+],
+"outline": [
+"http",
+3000,
+""
+],
+"overseerr": [
+"http",
+5055,
+""
+],
+"owncast": [
+"http",
+8080,
+"/admin"
+],
+"ownfoil": [
+"http",
+8465,
+""
+],
+"owntracks-recorder": [
+"http",
+8083,
+""
+],
+"oxicloud": [
+"http",
+8086,
+""
+],
+"pairdrop": [
+"http",
+3000,
+""
+],
+"pangolin": [
+"http",
+3002,
+""
+],
+"paperclip": [
+"http",
+3100,
+""
+],
+"paperless-ai": [
+"http",
+3000,
+""
+],
+"paperless-gpt": [
+"http",
+8080,
+""
+],
+"paperless-ngx": [
+"http",
+8000,
+""
+],
+"papra": [
+"http",
+1221,
+""
+],
+"part-db": [
+"http",
+80,
+""
+],
+"passbolt": [
+"https",
+443,
+""
+],
+"passwordpusher": [
+"http",
+5100,
+""
+],
+"patchmon": [
+"http",
+3000,
+""
+],
+"paymenter": [
+"http",
+80,
+""
+],
+"peanut": [
+"http",
+8080,
+""
+],
+"peertube": [
+"http",
+9000,
+""
+],
+"pegaprox": [
+"https",
+5000,
+""
+],
+"pelican-panel": [
+"http",
+80,
+"/installer"
+],
+"photoprism": [
+"http",
+2342,
+""
+],
+"pialert": [
+"http",
+80,
+"/pialert"
+],
+"pihole": [
+"http",
+80,
+"/admin"
+],
+"pinchflat": [
+"http",
+8945,
+""
+],
+"pixelfed": [
+"http",
+80,
+""
+],
+"plane": [
+"http",
+80,
+""
+],
+"planka": [
+"http",
+1337,
+""
+],
+"plant-it": [
+"http",
+3000,
+""
+],
+"plex": [
+"http",
+32400,
+"/web"
+],
+"pocketbase": [
+"http",
+8080,
+"/_/"
+],
+"podman-homeassistant": [
+"http",
+8123,
+""
+],
+"portabase": [
+"http",
+3000,
+""
+],
+"postiz": [
+"http",
+80,
+""
+],
+"powerdns": [
+"http",
+80,
+""
+],
+"poznote": [
+"http",
+8040,
+""
+],
+"pricebuddy": [
+"http",
+80,
+""
+],
+"privatebin": [
+"https",
+443,
+""
+],
+"profilarr": [
+"http",
+6868,
+""
+],
+"projectsend": [
+"http",
+80,
+""
+],
+"prometheus": [
+"http",
+9090,
+""
+],
+"prometheus-alertmanager": [
+"http",
+9093,
+""
+],
+"prometheus-blackbox-exporter": [
+"http",
+9115,
+""
+],
+"prometheus-pve-exporter": [
+"http",
+9221,
+""
+],
+"prowlarr": [
+"http",
+9696,
+""
+],
+"proxcenter": [
+"http",
+3000,
+""
+],
+"proxmox-backup-server": [
+"https",
+8007,
+""
+],
+"proxmox-datacenter-manager": [
+"https",
+8443,
+""
+],
+"proxmox-mail-gateway": [
+"https",
+8006,
+""
+],
+"ps5-mqtt": [
+"http",
+8645,
+""
+],
+"pterodactyl-panel": [
+"http",
+80,
+""
+],
+"pulse": [
+"http",
+7655,
+""
+],
+"pve-scripts-local": [
+"http",
+3000,
+""
+],
+"pve-ups": [
+"http",
+8080,
+""
+],
+"pyload": [
+"http",
+8000,
+""
+],
+"qbit-manage": [
+"http",
+8181,
+""
+],
+"qbittorrent": [
+"http",
+8090,
+""
+],
+"qdrant": [
+"http",
+6333,
+"/dashboard"
+],
+"qui": [
+"http",
+7476,
+""
+],
+"rabbitmq": [
+"http",
+15672,
+""
+],
+"rackula": [
+"http",
+80,
+""
+],
+"radarr": [
+"http",
+7878,
+""
+],
+"radicale": [
+"http",
+5232,
+""
+],
+"rauthy": [
+"https",
+8443,
+"/auth/v1/"
+],
+"razzia": [
+"http",
+3000,
+""
+],
+"rclone": [
+"http",
+3000,
+""
+],
+"rdtclient": [
+"http",
+6500,
+""
+],
+"reactive-resume": [
+"http",
+3000,
+""
+],
+"readeck": [
+"http",
+8000,
+""
+],
+"readmeabook": [
+"http",
+3030,
+""
+],
+"reconya": [
+"http",
+3008,
+""
+],
+"reitti": [
+"http",
+8080,
+""
+],
+"resiliosync": [
+"https",
+8888,
+""
+],
+"revealjs": [
+"http",
+8000,
+""
+],
+"romm": [
+"http",
+80,
+""
+],
+"roundcube": [
+"http",
+80,
+""
+],
+"rss-bridge": [
+"http",
+80,
+""
+],
+"runtipi": [
+"http",
+80,
+""
+],
+"rustdeskserver": [
+"http",
+21114,
+"/_admin/"
+],
+"rustfs": [
+"http",
+9001,
+""
+],
+"rustypaste": [
+"http",
+8000,
+""
+],
+"rwmarkable": [
+"http",
+3000,
+""
+],
+"sabnzbd": [
+"http",
+7777,
+""
+],
+"safebucket": [
+"http",
+8080,
+""
+],
+"scanopy": [
+"http",
+60072,
+""
+],
+"scraparr": [
+"http",
+7100,
+""
+],
+"scrutiny": [
+"http",
+8080,
+""
+],
+"seanime": [
+"http",
+43211,
+""
+],
+"searxng": [
+"http",
+8888,
+""
+],
+"seaweedfs": [
+"http",
+9333,
+""
+],
+"securo": [
+"https",
+443,
+""
+],
+"seelf": [
+"http",
+8080,
+""
+],
+"seerr": [
+"http",
+5055,
+""
+],
+"semaphore": [
+"http",
+3000,
+""
+],
+"sftpgo": [
+"http",
+8080,
+"/web/admin"
+],
+"shelfmark": [
+"http",
+8084,
+""
+],
+"shinobi": [
+"http",
+8080,
+"/super"
+],
+"shiori": [
+"http",
+8080,
+""
+],
+"shlink": [
+"http",
+3000,
+""
+],
+"shoko": [
+"http",
+8111,
+""
+],
+"signoz": [
+"http",
+8080,
+""
+],
+"silo": [
+"http",
+9001,
+""
+],
+"silverbullet": [
+"http",
+3000,
+""
+],
+"simplelogin": [
+"http",
+80,
+""
+],
+"slskd": [
+"http",
+5030,
+""
+],
+"smokeping": [
+"http",
+80,
+"/smokeping"
+],
+"snapotter": [
+"http",
+1349,
+""
+],
+"snipeit": [
+"http",
+80,
+""
+],
+"snowshare": [
+"http",
+3000,
+""
+],
+"solidinvoice": [
+"http",
+8765,
+""
+],
+"solidtime": [
+"http",
+80,
+""
+],
+"sonarqube": [
+"http",
+9000,
+""
+],
+"sonarr": [
+"http",
+8989,
+""
+],
+"sonobarr": [
+"http",
+5000,
+""
+],
+"soulbeet": [
+"http",
+9765,
+""
+],
+"soulsync": [
+"http",
+8008,
+""
+],
+"spacebot": [
+"http",
+19898,
+""
+],
+"sparkyfitness": [
+"http",
+80,
+""
+],
+"speedtest-tracker": [
+"http",
+80,
+""
+],
+"spliit": [
+"http",
+3000,
+""
+],
+"split-pro": [
+"http",
+3000,
+""
+],
+"splunk-enterprise": [
+"http",
+8000,
+""
+],
+"spoolman": [
+"http",
+7912,
+""
+],
+"sportarr": [
+"http",
+1867,
+""
+],
+"stalwart": [
+"http",
+8080,
+"/admin"
+],
+"stash": [
+"http",
+9999,
+""
+],
+"step-ca": [
+"https",
+443,
+"/provisioners"
+],
+"stirling-pdf": [
+"http",
+8080,
+""
+],
+"storybook": [
+"http",
+6006,
+""
+],
+"storyteller": [
+"http",
+8001,
+""
+],
+"strapi": [
+"http",
+1337,
+""
+],
+"streamlink-webui": [
+"http",
+8000,
+""
+],
+"streamystats": [
+"http",
+3000,
+""
+],
+"stump": [
+"http",
+10801,
+""
+],
+"stylus": [
+"http",
+8000,
+""
+],
+"subwave": [
+"http",
+80,
+"/onboarding"
+],
+"suggestarr": [
+"http",
+5000,
+""
+],
+"super-productivity": [
+"http",
+80,
+""
+],
+"sure": [
+"http",
+3000,
+""
+],
+"surfsense": [
+"http",
+80,
+""
+],
+"sync-in": [
+"http",
+8080,
+""
+],
+"syncthing": [
+"http",
+8384,
+""
+],
+"tandoor": [
+"http",
+8002,
+""
+],
+"taskview": [
+"http",
+80,
+""
+],
+"tasmoadmin": [
+"http",
+9999,
+""
+],
+"tasmocompiler": [
+"http",
+3000,
+""
+],
+"tautulli": [
+"http",
+8181,
+""
+],
+"tdarr": [
+"http",
+8265,
+""
+],
+"teable": [
+"http",
+3000,
+""
+],
+"technitiumdns": [
+"http",
+5380,
+""
+],
+"teddycloud": [
+"http",
+80,
+""
+],
+"teleport": [
+"https",
+3080,
+""
+],
+"temporal": [
+"http",
+8080,
+""
+],
+"termix": [
+"http",
+80,
+""
+],
+"teslamate": [
+"http",
+4000,
+""
+],
+"the-lounge": [
+"http",
+9000,
+""
+],
+"thingsboard": [
+"http",
+8080,
+""
+],
+"threadfin": [
+"http",
+34400,
+"/web"
+],
+"tianji": [
+"http",
+12345,
+""
+],
+"tinyauth": [
+"http",
+3000,
+""
+],
+"tolgee": [
+"http",
+8080,
+""
+],
+"traccar": [
+"http",
+8082,
+""
+],
+"tracearr": [
+"http",
+3000,
+""
+],
+"tracktor": [
+"http",
+3000,
+""
+],
+"traefik": [
+"http",
+8080,
+""
+],
+"trailbase": [
+"http",
+4000,
+"/_/admin/"
+],
+"transmission": [
+"http",
+9091,
+"/transmission"
+],
+"transmute": [
+"http",
+3313,
+""
+],
+"trek": [
+"http",
+3000,
+""
+],
+"trilium": [
+"http",
+8080,
+""
+],
+"trip": [
+"http",
+8000,
+""
+],
+"tubearchivist": [
+"http",
+8000,
+""
+],
+"tududi": [
+"http",
+3002,
+""
+],
+"tunarr": [
+"http",
+8000,
+""
+],
+"tvheadend": [
+"http",
+9981,
+""
+],
+"twenty": [
+"http",
+3000,
+""
+],
+"typecho": [
+"http",
+80,
+""
+],
+"uhf": [
+"http",
+7568,
+""
+],
+"umami": [
+"http",
+3000,
+""
+],
+"umbraco": [
+"https",
+443,
+""
+],
+"umlautadaptarr": [
+"http",
+5005,
+""
+],
+"unbound": [
+"http",
+5335,
+""
+],
+"unifi-os-server": [
+"https",
+11443,
+""
+],
+"unmanic": [
+"http",
+8888,
+""
+],
+"unsloth": [
+"http",
+8888,
+""
+],
+"upgopher": [
+"http",
+9090,
+""
+],
+"upsnap": [
+"http",
+8090,
+""
+],
+"uptimekuma": [
+"http",
+3001,
+""
+],
+"usesend": [
+"http",
+3000,
+""
+],
+"valhalla": [
+"http",
+8002,
+"/status"
+],
+"valkey": [
+"http",
+6379,
+""
+],
+"vane": [
+"http",
+3000,
+""
+],
+"vaultwarden": [
+"https",
+8000,
+""
+],
+"versitygw": [
+"http",
+7070,
+""
+],
+"victorialogs": [
+"http",
+9428,
+""
+],
+"victoriametrics": [
+"http",
+8428,
+"/vmui"
+],
+"vikunja": [
+"http",
+3456,
+""
+],
+"vllm": [
+"http",
+8000,
+"/v1"
+],
+"wallabag": [
+"http",
+8000,
+""
+],
+"wallos": [
+"http",
+80,
+""
+],
+"wanderer": [
+"http",
+3000,
+""
+],
+"warpgate": [
+"https",
+8888,
+""
+],
+"warracker": [
+"http",
+80,
+""
+],
+"wastebin": [
+"http",
+8088,
+""
+],
+"watcharr": [
+"http",
+3080,
+""
+],
+"watchstate": [
+"http",
+8080,
+""
+],
+"watchyourlan": [
+"http",
+8840,
+""
+],
+"wavelog": [
+"http",
+80,
+""
+],
+"wazuh": [
+"https",
+443,
+""
+],
+"wealthfolio": [
+"http",
+8080,
+""
+],
+"weaviate": [
+"http",
+8080,
+""
+],
+"web-check": [
+"http",
+3000,
+""
+],
+"weblate": [
+"http",
+80,
+""
+],
+"webtrees": [
+"http",
+80,
+""
+],
+"whisparr": [
+"http",
+6969,
+""
+],
+"whisparr-eros": [
+"http",
+6969,
+""
+],
+"whodb": [
+"http",
+8080,
+""
+],
+"wikijs": [
+"http",
+3000,
+""
+],
+"windmill": [
+"http",
+8000,
+""
+],
+"wireguard": [
+"http",
+10086,
+""
+],
+"wishlist": [
+"http",
+3280,
+""
+],
+"wizarr": [
+"http",
+5690,
+""
+],
+"woodpecker-ci": [
+"http",
+8000,
+"/authorize"
+],
+"wordpress": [
+"http",
+80,
+""
+],
+"writefreely": [
+"http",
+80,
+""
+],
+"xwiki": [
+"http",
+8080,
+"/xwiki"
+],
+"xyops": [
+"http",
+5522,
+""
+],
+"yamtrack": [
+"http",
+8000,
+""
+],
+"yopass": [
+"https",
+1337,
+""
+],
+"your-spotify": [
+"http",
+3000,
+""
+],
+"yourls": [
+"http",
+80,
+"/admin/install.php"
+],
+"youtarr": [
+"http",
+3011,
+""
+],
+"yt-dlp-webui": [
+"http",
+3033,
+""
+],
+"ytptube": [
+"http",
+8081,
+""
+],
+"yubal": [
+"http",
+8000,
+""
+],
+"yunohost": [
+"http",
+80,
+""
+],
+"yuvomi": [
+"http",
+3000,
+""
+],
+"zabbix": [
+"http",
+80,
+"/zabbix"
+],
+"zammad": [
+"http",
+80,
+""
+],
+"zerobyte": [
+"http",
+4096,
+""
+],
+"zerotier-one": [
+"https",
+3443,
+""
+],
+"zigbee2mqtt": [
+"http",
+9442,
+""
+],
+"zipline": [
+"http",
+3000,
+""
+],
+"zitadel": [
+"http",
+8080,
+"/ui/console"
+],
+"zoraxy": [
+"http",
+8000,
+""
+],
+"zot-registry": [
+"http",
+8080,
+""
+],
+"zwave-js-ui": [
+"http",
+8091,
+""
+]
+}

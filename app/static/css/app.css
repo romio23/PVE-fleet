@@ -321,3 +321,4 @@ p a:not(.btn), .small a:not(.btn), .muted a:not(.btn) { text-decoration: underli
 .selfupd { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 9px 24px; background: rgba(232,161,58,.12); border-bottom: 1px solid rgba(232,161,58,.35); color: var(--text); font-size: 13.5px; }
 .selfupd .btn { padding: 4px 10px; margin-left: auto; }
 .selfupd a { color: var(--amber, #E8A13A); }
+.ipaddr { white-space: nowrap; }

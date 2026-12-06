@@ -91,6 +91,8 @@ s = sent(); t("recovery message", len(s) == 2 and s[1]["level"] == "ok" and "n2"
 n.observe(snap([al("backup:c1:n1:1", "Back-up mislukt: VM/CT 100 op n1", "warn")], [grp(node("n1", 5, 1, True))]))
 s = sent(); t("failed backup is announced at once", len(s) == 3 and s[2]["event"] == "backup")
 n.observe(snap([], [grp(node("n1", 5, 1, True))])); t("no recovery message for backups", len(sent()) == 3)
+n.observe(snap([al("backup:c1:n1:2", "Back-up mislukt: VM/CT 100 op n1", "warn"), al("backup:c1:n1:3", "Back-up mislukt: VM/CT 100 op n1", "warn")], [grp(node("n1", 5, 1, True))]))
+t("same guest failing again is not announced again", len(sent()) == 3)
 
 # updates: seeded state had n1 with 5 updates and reboot; more updates -> message, same -> none, fewer -> none
 n.observe(snap([], [grp(node("n1", 5, 1, True))])); t("same updates: nothing", len(sent()) == 3)

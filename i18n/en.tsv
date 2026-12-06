@@ -1991,3 +1991,57 @@ Nieuwe SSH-hostsleutel van|||New SSH host key of
 Vertrouw hem alleen als dit overeenkomt met de node zelf:|||Only trust it if this matches the node itself:
 Vingerafdruk|||Fingerprint
 het controlescript op deze node is verouderd. Plak het installatiecommando opnieuw (Instellingen), anders kan een container de uitslag van andere containers vervalsen.|||the check script on this node is out of date. Paste the install command again (Settings), otherwise a container can forge the results of other containers.
+poort wijzigen|||change port
+poort instellen|||set port
+Poort|||Port
+Verbinding|||Connection
+Pad (optioneel)|||Path (optional)
+Met een poort wordt het IP-adres in de lijsten een link naar de app. Voor community-scripts-containers kent PVE Fleet de standaardpoort al. Veranderde je de poort na de installatie, vul hem dan hier in. Leeg laten = terug naar automatisch.|||With a port the IP address in the lists becomes a link to the app. For community-scripts containers PVE Fleet already knows the default port. If you changed the port after installation, enter it here. Leave empty = back to automatic.
+De poort moet een getal zijn tussen 1 en 65535.|||The port must be a number between 1 and 65535.
+Kies http of https.|||Choose http or https.
+Het pad moet beginnen met / en mag alleen letters, cijfers en . _ ~ / - bevatten.|||The path must start with / and may only contain letters, digits and . _ ~ / -
+Onbekende VM of container.|||Unknown VM or container.
+
+Naar ander cluster…|||To another cluster…
+VM/CT verhuizen naar een ander cluster|||Move VM/CT to another cluster
+Verhuizen naar|||Move to
+ID op het doel|||ID on the target
+Opslag voor de schijven (doel)|||Storage for the disks (target)
+Back-upopslag voor de overdracht|||Backup storage for the transfer
+Moet op beide kanten dezelfde NFS/SMB-share of Proxmox Backup Server zijn|||Must be the same NFS/SMB share or Proxmox Backup Server on both sides
+Starten op het doel na het terugzetten|||Start on the target after restoring
+Laat dit uit als de VM/CT hetzelfde MAC-adres en IP-adres moet houden; de bron blijft immers gestopt.|||Leave this off if the VM/CT should keep the same MAC and IP address; the source stays stopped anyway.
+Op de bron "Start bij opstarten" uitzetten|||Turn off "Start at boot" on the source
+Zo start de oude VM/CT niet vanzelf weer op als die node herstart.|||This way the old VM/CT does not start by itself when that node restarts.
+Volgorde: afsluiten op de bron → back-up → terugzetten op het doel → starten. De VM/CT is onbereikbaar tot hij op het doel draait; hoe lang dat duurt hangt af van de grootte. De bron blijft gestopt staan; verwijderen doe je zelf.|||Order: shut down on the source → back up → restore on the target → start. The VM/CT is unreachable until it runs on the target; how long that takes depends on its size. The source stays stopped; you delete it yourself.
+· draait|||· running
+· gestopt|||· stopped
+De instellingen konden niet gelezen worden.|||The settings could not be read.
+— geen back-upopslag op de bron —|||— no backup storage on the source —
+Netwerk op het doel|||Network on the target
+bestaat niet op deze node|||does not exist on this node
+Deze VM/CT staat onder High Availability. Haal hem eerst uit HA, anders start Proxmox hem op de bron meteen weer op.|||This VM/CT is under High Availability. Remove it from HA first, otherwise Proxmox starts it on the source again right away.
+De bron heeft geen back-upopslag. Voeg in Proxmox een NFS/SMB-share of Proxmox Backup Server toe die ook het andere cluster kent.|||The source has no backup storage. In Proxmox, add an NFS/SMB share or Proxmox Backup Server that the other cluster knows too.
+PVE Fleet kan niet bevestigen dat het doel dezelfde back-upopslag ziet. Komt de back-up straks niet door, dan start de bron weer op en blijft de back-up staan. Voeg dezelfde share of PBS-opslag toe op het doel (Datacenter › Opslag › Toevoegen, inhoud "VZDump back-upbestand").|||PVE Fleet cannot confirm that the target sees the same backup storage. If the backup does not get through, the source starts again and the backup is kept. Add the same share or PBS storage on the target (Datacenter › Storage › Add, content "VZDump backup file").
+De VM/CT wordt afgesloten (na 3 minuten geforceerd gestopt).|||The VM/CT is shut down (force-stopped after 3 minutes).
+Bind mounts:|||Bind mounts:
+. Proxmox laat die mogelijk alleen root@pam terugzetten, en de map moet op het doel bestaan.|||. Proxmox may only let root@pam restore those, and the folder must exist on the target.
+Wacht tot de controle klaar is|||Wait until the check is finished
+Haal de VM/CT eerst uit High Availability|||Remove the VM/CT from High Availability first
+Kies een back-upopslag op de bron|||Choose a backup storage on the source
+Afsluiten op de bron…|||Shutting down on the source…
+Back-up maken op de bron…|||Backing up on the source…
+verhuisd van|||moved from
+Er is geen andere server of cluster met een online node om naar te verhuizen|||There is no other server or cluster with an online node to move to
+Kies een ander cluster of een andere server; binnen één cluster gebruik je Migreren.|||Choose another cluster or server; within one cluster use Migrate.
+VM/CT niet gevonden|||VM/CT not found
+VM/CT niet gevonden of de bron is niet bereikbaar|||VM/CT not found or the source is not reachable
+Een template verhuis je niet; zet hem terug uit een back-up.|||You do not move a template; restore it from a backup instead.
+Deze VM/CT wordt al verhuisd|||This VM/CT is already being moved
+De bron is weer gestart.|||The source was started again.
+De back-up staat nog op de opslag.|||The backup is still on the storage.
+'Start bij opstarten' is op de bron uitgezet.|||'Start at boot' has been turned off on the source.
+, netwerk aangepast|||, network changed
+Hij is niet gestart.|||It was not started.
+Er is niets veranderd.|||Nothing was changed.
+ (Proxmox gaf waarschuwingen bij het terugzetten; zie de taaklog in Proxmox)|||(Proxmox gave warnings while restoring; see the task log in Proxmox)

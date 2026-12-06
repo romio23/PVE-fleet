@@ -12,7 +12,7 @@ import time
 
 from flask import Blueprint, Response, abort, current_app, g, jsonify, request
 
-from . import notify
+from . import notify, ports
 from .settings import normalize_layout
 
 bp = Blueprint("transfer", __name__)
@@ -49,6 +49,7 @@ def build_export(settings, notifier, store):
         gu = {
             "settings": {s: {k: v[k] for k in GU_SETTING_KEYS if k in v} for s, v in (store.data.get("settings") or {}).items()},
             "repos": dict(store.data.get("repos") or {}),
+            "ports": dict(store.data.get("ports") or {}),
             "schedule": json.loads(json.dumps(store.data.get("schedule") or {})),
         }
     return {
@@ -87,7 +88,7 @@ def apply_import(data, settings, notifier, store, server_names):
         done.append("Meldingen (welke aan staan; sleutels blijven zoals ze waren)")
     gu = data.get("guest_updates")
     if isinstance(gu, dict):
-        n_set = n_repo = 0
+        n_set = n_repo = n_port = 0
         with store.lock:
             for s, vals in (gu.get("settings") or {}).items():
                 if s not in server_names:
@@ -111,6 +112,14 @@ def apply_import(data, settings, notifier, store, server_names):
                     n_repo += 1
                 elif srv not in server_names:
                     skipped.append("App-repository voor onbekende server '{}'".format(srv[:40]))
+            for key, val in (gu.get("ports") or {}).items():
+                srv = str(key).split("/")[0]
+                if srv not in server_names or not isinstance(val, dict):
+                    continue
+                c, err = ports.clean(val.get("port"), val.get("scheme"), val.get("path"))
+                if c and re.match(r"^[A-Za-z0-9_.-]{1,64}/\d{1,9}$", str(key)):
+                    store.data.setdefault("ports", {})[str(key)] = c
+                    n_port += 1
             sc = gu.get("schedule")
             if isinstance(sc, dict):
                 new = {}
@@ -121,7 +130,7 @@ def apply_import(data, settings, notifier, store, server_names):
                 if new or not sc:
                     store.data["schedule"] = new
         store.save()
-        done.append("Updatecontrole: {} servers, {} app-repositories, schema".format(n_set, n_repo))
+        done.append("Updatecontrole: {} servers, {} app-repositories, {} poorten, schema".format(n_set, n_repo, n_port))
     return {"done": done, "skipped": skipped}
 
 

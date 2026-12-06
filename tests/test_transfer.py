@@ -12,9 +12,9 @@ os.environ["PVEF_DATA"] = tempfile.mkdtemp(); os.environ["DEMO"] = "1"
 from app import create_app, selfupdate, guestip, __version__
 from unittest import mock
 
-t("version is 1.3.1", __version__ == "1.3.1")
+t("version is 1.5.2", __version__ == "1.5.2")
 # ---- self-update
-t("is_newer", selfupdate.is_newer("v1.3.1", "1.3.0") and selfupdate.is_newer("1.10.0", "1.9.9") and not selfupdate.is_newer("v1.3.0", "1.3.0") and not selfupdate.is_newer("1.2.9", "1.3.0") and not selfupdate.is_newer(None, "1.3.0") and not selfupdate.is_newer("abc", "1.3.0"))
+t("is_newer", selfupdate.is_newer("v1.4.0", "1.3.0") and selfupdate.is_newer("1.10.0", "1.9.9") and not selfupdate.is_newer("v1.3.0", "1.3.0") and not selfupdate.is_newer("1.2.9", "1.3.0") and not selfupdate.is_newer(None, "1.3.0") and not selfupdate.is_newer("abc", "1.3.0"))
 calls = []
 def fake(repo, token=None): calls.append((repo, token)); return "v9.0.0", "https://x/r"
 with mock.patch.object(selfupdate, "_fetch", fake):
@@ -54,7 +54,7 @@ raw = r.get_data(as_text=True)
 t("export is a download", r.status_code == 200 and "attachment" in r.headers["Content-Disposition"])
 t("export holds no secrets", "SECRET-TOPIC" not in raw and "NOPE" not in raw and "pw-1234567" not in raw)
 d = json.loads(raw)
-t("export content", d["kind"] == "pvefleet-settings" and d["version"] == "1.3.1" and d["guest_updates"]["settings"][srv]["port"] == 2222 and d["guest_updates"]["repos"][srv + "/101"] == "romio23/routeplanner")
+t("export content", d["kind"] == "pvefleet-settings" and d["version"] == "1.5.2" and d["guest_updates"]["settings"][srv]["port"] == 2222 and d["guest_updates"]["repos"][srv + "/101"] == "romio23/routeplanner")
 # import
 t("import needs the header", c.post("/api/settings/import", json=d, headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403)
 t("wrong file rejected", c.post("/api/settings/import", json={"kind": "x"}, headers=H).status_code == 400)

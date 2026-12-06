@@ -30,6 +30,7 @@ log = logging.getLogger("pvef.notify")
 bp = Blueprint("notify", __name__)
 
 CHANNELS = ("prowl", "ntfy", "pushover", "webhook")
+BACKUP_QUIET = 6 * 3600   # seconds: a failing backup of the same VM/CT is announced once per 6 hours
 EVENTS = ("updates", "reboot", "rolling", "offline", "backup")
 SECRETS = {"prowl": ("apikey",), "ntfy": ("token",), "pushover": ("user", "token"), "webhook": ("secret",)}
 DEFAULTS = {
@@ -187,6 +188,7 @@ class Notifier:
         self.first_seen = {}      # alert id -> first time seen
         self.announced = set()    # alert ids that were announced (to announce recovery)
         self._texts = {}          # alert id -> text, for the 'back to normal' message
+        self.backup_sent = {}     # text of a failed backup -> time of the last message (one per guest per BACKUP_QUIET)
         self.seeded = False
 
     # ---- files
@@ -377,6 +379,12 @@ class Notifier:
             if ev == "offline" and now - seen < delay:
                 continue
             self.announced.add(aid)
+            if ev == "backup":      # the same guest failing again and again: one message per BACKUP_QUIET, not one per task
+                if now - self.backup_sent.get(a["text"], 0) < BACKUP_QUIET:
+                    continue
+                self.backup_sent[a["text"]] = now
+                for k in [k for k, v in self.backup_sent.items() if now - v > BACKUP_QUIET]:
+                    del self.backup_sent[k]
             title = self.t("bk_title") if ev == "backup" else "PVE Fleet: " + a["text"]
             self.send(ev, title, a["text"], "crit" if a["level"] == "crit" else "warn", a.get("server"), a.get("node"))
         for aid in list(self.first_seen):

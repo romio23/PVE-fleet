@@ -21,7 +21,7 @@ import time
 import requests
 from flask import Blueprint, abort, current_app, g, jsonify, request
 
-from . import dockercheck, vmupdates
+from . import dockercheck, ports, vmupdates
 from .pve import PveError, q
 
 log = logging.getLogger(__name__)
@@ -93,12 +93,12 @@ class Store:
         self.path = os.path.join(data_dir, "guest_updates.json")
         self.ssh_dir = os.path.join(data_dir, "ssh")
         self.lock = threading.RLock()
-        self.data = {"settings": {}, "results": {}, "repos": {}, "schedule": {}}
+        self.data = {"settings": {}, "results": {}, "repos": {}, "schedule": {}, "ports": {}}
         try:
             with open(self.path, encoding="utf-8") as fh:
                 d = json.load(fh)
                 if isinstance(d, dict):
-                    self.data.update({k: d.get(k) or {} for k in ("settings", "results", "repos", "schedule")})
+                    self.data.update({k: d.get(k) or {} for k in ("settings", "results", "repos", "schedule", "ports")})
         except (OSError, ValueError):
             pass
         self.running = set()      # servers die nu gecontroleerd worden
@@ -742,6 +742,35 @@ def api_check(server):
         return jsonify({"error": "Zet eerst 'Updates in containers' aan voor deze server"}), 409
     started = _run_bg(current_app._get_current_object(), server)
     return jsonify({"ok": True, "started": started})
+
+
+@bp.post("/api/guest-updates/port")
+def api_port():
+    """Own web port for a VM/container (an empty port removes it again)."""
+    _admin()
+    body = request.get_json(silent=True) or {}
+    server, vmid = str(body.get("server", "")), str(body.get("vmid", ""))
+    if not re.match(r"^[A-Za-z0-9_.-]{1,64}$", server) or not re.match(r"^\d{1,9}$", vmid):
+        return jsonify({"error": "Onbekende VM of container."}), 400
+    store = _store()
+    key = "{}/{}".format(server, vmid)
+    if str(body.get("port", "")).strip() == "":
+        clean, err = None, None
+    else:
+        clean, err = ports.clean(body.get("port"), body.get("scheme"), body.get("path"))
+        if err:
+            return jsonify({"error": err}), 400
+    with store.lock:
+        if clean:
+            store.data.setdefault("ports", {})[key] = clean
+        else:
+            store.data.setdefault("ports", {}).pop(key, None)
+        store.save()
+    try:
+        current_app.extensions["collector"].refresh_web(server)
+    except Exception:  # noqa: BLE001
+        log.exception("refresh_web")
+    return jsonify({"ok": True})
 
 
 @bp.post("/api/guest-updates/repo")

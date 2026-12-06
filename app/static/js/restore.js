@@ -221,21 +221,21 @@
 
   // ------------------------------------------------------------ recent terugzetten
   var jobTimer = null;
-  var STATES = { restoring: 'Bezig met terugzetten…', network: 'Netwerk instellen…', starting: 'Starten…', done: 'Teruggezet', warn: 'Teruggezet, maar let op', error: 'Mislukt' };
+  var STATES = { stopping: 'Afsluiten op de bron…', backup: 'Back-up maken op de bron…', restoring: 'Bezig met terugzetten…', network: 'Netwerk instellen…', starting: 'Starten…', done: 'Teruggezet', warn: 'Teruggezet, maar let op', error: 'Mislukt' };
   function loadJobs() {
     clearTimeout(jobTimer);
     PF.getJSON('/api/restore/jobs').then(function (d) {
       var jobs = d.jobs || [], busy = false;
       $('jobs-card').style.display = jobs.length ? '' : 'none';
       $('jobs').innerHTML = jobs.map(function (j) {
-        var active = j.state === 'restoring' || j.state === 'network' || j.state === 'starting';
+        var active = j.state === 'stopping' || j.state === 'backup' || j.state === 'restoring' || j.state === 'network' || j.state === 'starting';
         busy = busy || active;
         var cls = j.state === 'done' ? 'c-ok' : (j.state === 'error' ? 'c-crit' : (j.state === 'warn' ? 'c-warn' : ''));
         var t = tgtOf(j.server);
         return '<div style="padding:8px 0;border-top:1px solid var(--line2)"><div><span class="typebadge">' + typeName(j.type) + '</span> <span class="mono">' + j.vmid + '</span> ' + e(j.name || '') +
-          ' <span class="muted small">op <span>' + e(t ? t.name : j.server) + '</span> / <span class="mono">' + e(j.node) + '</span></span></div>' +
+          ' <span class="muted small">' + (j.migrate ? '<span>verhuisd van</span> <span class="mono">' + e(j.from_server) + ' / ' + e(j.from_node) + ' / ' + j.from_vmid + '</span> <span>naar</span> ' : '<span>op</span> ') + '<span>' + e(t ? t.name : j.server) + '</span> / <span class="mono">' + e(j.node) + '</span></span></div>' +
           '<div class="small ' + cls + '"><span>' + e(STATES[j.state] || j.state) + '</span>' +
-          (j.state === 'done' ? (Object.keys(j.nets || {}).length ? ' · <span>netwerk aangepast</span>' : '') + (j.start ? ' · <span>gestart</span>' : '') : (j.message ? ' <span>' + e(j.message) + '</span>' : '')) +
+          (j.migrate && j.message ? ' <span>' + e(j.message) + '</span>' : j.state === 'done' ? (Object.keys(j.nets || {}).length ? ' · <span>netwerk aangepast</span>' : '') + (j.start ? ' · <span>gestart</span>' : '') : (j.message ? ' <span>' + e(j.message) + '</span>' : '')) +
           (j.state === 'done' || j.state === 'warn' ? ' <a href="' + PF.guestUrl(j.server, j.node, j.type, j.vmid) + '">Openen</a>' : '') + '</div></div>';
       }).join('');
       jobTimer = setTimeout(loadJobs, busy ? 3000 : 20000);

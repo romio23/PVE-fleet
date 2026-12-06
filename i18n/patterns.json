@@ -1090,9 +1090,9 @@
 "Overview layout ($1 blocks hidden)"
 ],
 [
-"^Updatecontrole: (\\d+) servers, (\\d+) app-repositories, schema$",
+"^Updatecontrole: (\\d+) servers, (\\d+) app-repositories, (\\d+) poorten, schema$",
 "",
-"Update check: $1 servers, $2 app repositories, schedule"
+"Update check: $1 servers, $2 app repositories, $3 ports, schedule"
 ],
 [
 "^Update-instellingen voor onbekende server '(.+)'$",
@@ -1113,5 +1113,115 @@
 "^(.+) \\(nieuwere image beschikbaar\\)$",
 "",
 "$1 (newer image available)"
+],
+[
+"^Open app \\(poort (\\d+)\\) ↗$",
+"",
+"Open app (port $1) ↗"
+],
+[
+"^Webadres van (.+)$",
+"",
+"Web address of $1"
+],
+[
+"^(.+) ✓ zichtbaar op het doel$",
+"",
+"$1 ✓ visible on the target"
+],
+[
+"^(.+) — niet zichtbaar op het doel$",
+"",
+"$1 — not visible on the target"
+],
+[
+"^(.+) \\(lokaal\\)$",
+"",
+"$1 (local)"
+],
+[
+"^Verhuizen van (CT|VM) (\\d+) \\((.*)\\) naar (.*) gestart$",
+"",
+"Moving $1 $2 ($3) to $4 started"
+],
+[
+"^De (CT|VM) op de bron kon niet worden afgesloten: (.*)\\. Er is niets veranderd\\.$",
+"",
+"The $1 on the source could not be shut down: $2. Nothing was changed."
+],
+[
+"^Back-up op de bron mislukt: ",
+"",
+"Backup on the source failed: "
+],
+[
+"^(\\S+) kan de nieuwe back-up niet zien\\. Zet dezelfde back-upopslag \\((.*)\\) op dat cluster \\(Datacenter › Opslag › Toevoegen, met inhoud 'VZDump back-upbestand'\\) en probeer het opnieuw\\.",
+"",
+"$1 cannot see the new backup. Add the same backup storage ($2) on that cluster (Datacenter › Storage › Add, with content 'VZDump backup file') and try again."
+],
+[
+"^Terugzetten op het doel mislukt: ",
+"",
+"Restoring on the target failed: "
+],
+[
+"^Teruggezet als (CT|VM) (\\d+), maar het netwerk is NIET aangepast \\((.*)\\)\\. Hij is niet gestart\\.",
+"",
+"Restored as $1 $2, but the network was NOT changed ($3). It was not started."
+],
+[
+"^Teruggezet als (CT|VM) (\\d+), maar starten lukte niet: (.*)\\. De (CT|VM) op de bron",
+"",
+"Restored as $1 $2, but starting failed: $3. The $4 on the source"
+],
+[
+"^(CT|VM) (\\d+) is verhuisd",
+"",
+"$1 $2 was moved"
+],
+[
+"gestart\\. De (CT|VM) op de bron blijft gestopt\\.",
+"",
+"started. The $1 on the source stays stopped."
+],
+[
+"\\. De (CT|VM) op de bron blijft gestopt\\.",
+"",
+". The $1 on the source stays stopped."
+],
+[
+"De bron kon niet automatisch weer gestart worden \\((.*)\\); start hem zelf\\.",
+"",
+"The source could not be restarted automatically ($1); start it yourself."
+],
+[
+"Zet 'Start bij opstarten' op de bron zelf uit \\((.*)\\)\\.",
+"",
+"Turn off 'Start at boot' on the source yourself ($1)."
+],
+[
+"^Het API-token van (.*) mist rechten voor het verhuizen: (.*)\\. Geef het token die rechten \\(zie Servers & verbinding › Verbinding testen\\) en probeer het opnieuw\\. Er is niets veranderd\\.$",
+"",
+"The API token of $1 lacks privileges for moving: $2. Give the token those privileges (see Servers & connection › Test connection) and try again. Nothing was changed."
+],
+[
+"^Het API-token van (.*) mist rechten om terug te zetten: (.*)\\. Plak de commando's hieronder één keer in de shell van een node van dat cluster\\. Er is niets veranderd\\.$",
+"",
+"The API token of $1 lacks privileges to restore: $2. Paste the commands below once in the shell of a node of that cluster. Nothing was changed."
+],
+[
+"^Deze (CT|VM) staat onder High Availability\\. Haal hem eerst uit HA \\(Datacenter › HA\\), anders start Proxmox hem op de bron meteen weer op\\.$",
+"",
+"This $1 is under High Availability. Remove it from HA first (Datacenter › HA), otherwise Proxmox starts it on the source again right away."
+],
+[
+"^De node (.*) van de bron is niet online$",
+"",
+"The node $1 of the source is not online"
+],
+[
+"^Kies een back-upopslag op (.*) \\(bron\\)$",
+"",
+"Choose a backup storage on $1 (source)"
 ]
 ]

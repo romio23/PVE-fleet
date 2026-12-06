@@ -103,6 +103,8 @@ document.addEventListener('click', function (ev) {
       '<span class="pill c-' + st.cls + '" style="border-color:currentColor"><span class="dot b-' + st.cls + '"></span>' + st.label + '</span>' +
       g.tags.map(function (t) { return '<span class="tag">#' + e(t) + '</span>'; }).join('') + '</div><p class="meta">' + meta + '</p></div>' +
       '<a class="btn lg ghost" href="' + PF.nodeUrl(server, nodeName) + '">← ' + e(nodeName) + '</a></section>';
+    var wurl = g.status === 'running' && !nodeDown ? PF.webUrl(d.ips, g.web) : null;
+    html = html.replace('</p></div><a class="btn lg ghost"', (wurl ? ' · <a href="' + e(wurl) + '" target="_blank" rel="noopener noreferrer">Open app (poort ' + g.web.port + ') ↗</a>' : '') + ' · <a href="#" data-web="1">' + (g.web ? 'poort wijzigen' : 'poort instellen') + '</a></p></div><a class="btn lg ghost"');
     var on = g.status === 'running';
     if (!nodeDown) {
       html += '<div class="toolbar" role="toolbar" aria-label="Acties voor deze VM/CT">' +
@@ -112,6 +114,7 @@ document.addEventListener('click', function (ev) {
         '<button type="button" class="btn lg" data-act="snapshot">Snapshot maken</button>' +
         '<button type="button" class="btn lg" data-act="backup">Back-up nu</button>' +
         (d.group.kind === 'cluster' ? '<button type="button" class="btn lg blue" data-act="migrate">Migreren…</button>' : '') +
+        '<button type="button" class="btn lg" data-act="xmigrate">Naar ander cluster…</button>' +
         (on ? '<button type="button" class="btn lg danger" data-act="stop">Geforceerd stoppen</button>' : '') + '</div>';
     }
 
@@ -169,6 +172,17 @@ document.addEventListener('click', function (ev) {
   app.addEventListener('click', function (ev) {
     if (!last || !ev.target.closest) return;
     if (ev.target.closest('[data-console]')) { ev.preventDefault(); return PF.openConsole(server, nodeName, kind, vmid); }
+    if (ev.target.closest('[data-web]')) {
+      ev.preventDefault();
+      var cw = last.row.web || {};
+      return PFA.modal({ title: 'Webadres van ' + last.row.name,
+        body: '<p style="margin:0 0 8px">Met een poort wordt het IP-adres in de lijsten een link naar de app. Voor community-scripts-containers kent PVE Fleet de standaardpoort al. Veranderde je de poort na de installatie, vul hem dan hier in. Leeg laten = terug naar automatisch.</p>',
+        fields: [{ name: 'port', label: 'Poort', value: cw.src === 'own' ? cw.port : '', placeholder: cw.port ? String(cw.port) : 'bijv. 8080', mono: true },
+                 { name: 'scheme', type: 'select', label: 'Verbinding', value: cw.scheme || 'http', options: [{ value: 'http', label: 'http' }, { value: 'https', label: 'https' }] },
+                 { name: 'path', label: 'Pad (optioneel)', value: cw.path || '', placeholder: 'bijv. /admin', mono: true }],
+        confirm: 'Opslaan', kind: 'primary',
+        submit: function (v) { return PF.postJSON('/api/guest-updates/port', { server: server, vmid: vmid, port: v.port, scheme: v.scheme, path: v.path }).then(function () { PFA.toast('Opgeslagen'); setTimeout(function () { PF.getJSON(url).then(onData, onErr); }, 600); }); } });
+    }
     var ub = ev.target.closest('[data-upd]');
     if (ub) {
       ev.preventDefault();
@@ -194,6 +208,7 @@ document.addEventListener('click', function (ev) {
     var a = b.getAttribute('data-act');
     if (a === 'snapshot') return PFA.snapshot([g]);
     if (a === 'backup') return PFA.backup([g]);
+    if (a === 'xmigrate') return PFM.open(g);
     if (a === 'migrate') return PFA.migrate([g], { followTo: true });
     return PFA.power([g], a);
   });

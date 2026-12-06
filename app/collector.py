@@ -310,8 +310,16 @@ class Collector:
         row["ips"] = hit["ips"] if hit else []
         row["ip"] = row["ips"][0] if row["ips"] else None
         row["ip_src"] = hit["src"] if hit else None
+        from . import guestupdates, ports
+        row["web"] = ports.web(guestupdates.STORE, row["server"], row["vmid"])      # {"scheme","port","path","src"} of None
         row["agent"] = hit.get("agent") if hit else None     # QEMU guest agent: ok / off / noresp / perm (alleen draaiende VM's)
         return row
+
+    def refresh_web(self, server):
+        """Recomputes the web port of the rows already built (after the user changed one), without waiting for the next poll."""
+        from . import guestupdates, ports
+        for row in (self.group(server) or {}).get("guests") or []:
+            row["web"] = ports.web(guestupdates.STORE, server, row.get("vmid"))
 
     def _schedule_ips(self, server, c, guests):
         now = time.time()
