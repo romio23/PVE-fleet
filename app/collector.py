@@ -103,6 +103,15 @@ def apt_net_failure(c, node, upid=None):
 
 
 class Collector:
+    @staticmethod
+    def _pick_tasks(tasks):
+        """De 40 nieuwste taken, plus alle back-uptaken van de laatste 24 uur: /cluster/tasks is niet op tijd gesorteerd,
+        en een afgekapte lijst liet mislukte back-ups in en uit beeld springen (en dus steeds opnieuw gemeld worden)."""
+        rows = sorted((t for t in tasks if isinstance(t, dict)), key=lambda t: -(t.get("starttime") or 0))
+        cut = time.time() - 86400
+        keep = rows[:40] + [t for t in rows[40:] if t.get("type") == "vzdump" and (t.get("starttime") or 0) >= cut]
+        return keep
+
     def __init__(self, cfg, data_dir="data"):
         self.cfg = cfg
         self.data_dir = data_dir
@@ -111,6 +120,7 @@ class Collector:
         self.groups = {}          # server -> laatst gebouwde groep
         self.last_ok = {}         # server -> laatste geslaagde groep (voor offline-weergave)
         self.fail_since = {}      # server -> tijd van eerste mislukte poll
+        self._last_tasks = {}     # server -> laatste goede takenlijst
         self.updates = {}         # (server, node) -> dict
         self.alert_since = {}
         self.acks = self._load_acks()
@@ -240,8 +250,9 @@ class Collector:
         self.fail_since.pop(name, None)
         try:
             tasks = c.get("/cluster/tasks") or []
+            self._last_tasks[name] = tasks
         except PveError:
-            tasks = []
+            tasks = self._last_tasks.get(name, [])     # one failed call must not make tasks (and their alerts) vanish
 
         cluster = next((x for x in status if x.get("type") == "cluster"), None)
         node_entries = {x["name"]: x for x in status if x.get("type") == "node"}
@@ -292,7 +303,7 @@ class Collector:
             "guests": self._apply_guest_cache(name, [self._with_ip(self._guest_row(name, g)) for g in guests],
                                              {n["name"] for n in nodes if n["status"] != "online"}),
             "storage": [self._storage_row(name, s) for s in storage],
-            "tasks": [self._task_row(name, t) for t in tasks[:40]],
+            "tasks": [self._task_row(name, t) for t in self._pick_tasks(tasks)],
             "polled": time.time(),
         }
         if not cluster and nodes and not nodes[0]["ip"]:

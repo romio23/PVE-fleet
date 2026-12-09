@@ -190,6 +190,9 @@ class Notifier:
         self._texts = {}          # alert id -> text, for the 'back to normal' message
         self.backup_sent = {}     # text of a failed backup -> time of the last message (one per guest per BACKUP_QUIET)
         self.seeded = False
+        # failed-backup alerts that were already dealt with: kept on disk so that a restart, or an alert that drops out of the
+        # task list for one poll and comes back, never produces the same message again
+        self.bk_done = self._load(os.path.join(data_dir, "notify_backups.json"), None) or {}
 
     # ---- files
     @staticmethod
@@ -373,6 +376,14 @@ class Notifier:
             seen = self.first_seen.setdefault(aid, now)
             if aid in self.announced:
                 continue
+            if ev == "backup":
+                if aid in self.bk_done:
+                    self.announced.add(aid)
+                    continue
+                self.bk_done[aid] = now
+                for k in [k for k, v in self.bk_done.items() if now - v > 3 * 86400]:
+                    del self.bk_done[k]
+                self._write("notify_backups.json", self.bk_done, private=True)
             if first:                       # already there at startup: do not announce again
                 self.announced.add(aid)
                 continue
