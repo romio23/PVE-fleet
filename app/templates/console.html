@@ -19,6 +19,9 @@
   #term { padding: 6px 8px; box-sizing: border-box; }
   #vnc { display: flex; align-items: center; justify-content: center; background: #050607; }
   .c-help { flex: none; display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 8px 14px; font-size: 13px; color: var(--info-text); background: var(--info-bg); border-bottom: 1px solid var(--info-line); }
+  .c-keys { flex: none; display: none; flex-wrap: wrap; gap: 6px; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); background: var(--bar); border-top: 1px solid var(--line); }
+  .c-keys .btn { min-width: 44px; min-height: 44px; padding: 0 12px; }
+  @media (pointer: coarse), (max-width: 700px) { .c-keys { display: flex; } }
   .c-over { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5,6,7,.82); z-index: 5; padding: 20px; }
   .c-over .box { max-width: 520px; background: var(--panel); border: 1px solid var(--line3); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; }
 </style>
@@ -40,6 +43,7 @@
       <button type="button" class="btn ghost" id="smaller" aria-label="Kleinere letters">A−</button>
       {% endif %}
       <button type="button" class="btn ghost" id="full">Volledig scherm</button>
+      <button type="button" class="btn ghost" id="closewin">Sluiten</button>
       <button type="button" class="btn ghost" id="again">Opnieuw verbinden</button>
     </div>
   </header>
@@ -63,7 +67,7 @@
   <main class="c-main">
     {% if kind == 'qemu' %}<div id="vnc"></div>{% else %}<div id="term"></div>{% endif %}
     <div class="c-over hidden" id="over"><div class="box" role="alert"><div style="font-weight:600;font-size:17px" id="over-t"></div><div class="muted" style="line-height:1.5" id="over-d"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn lg primary" id="over-again">Opnieuw verbinden</button><button type="button" class="btn lg ghost" onclick="window.close()">Venster sluiten</button></div></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn lg primary" id="over-again">Opnieuw verbinden</button><button type="button" class="btn lg ghost" id="over-close">Venster sluiten</button></div></div></div>
     {% if kind == 'shell' %}
     <div class="c-over hidden" id="rootbox"><form class="box" id="rootform" autocomplete="off">
       <div style="font-weight:600;font-size:17px">Eén keer inloggen als root</div>
@@ -77,6 +81,19 @@
     </form></div>
     {% endif %}
   </main>
+  {% if kind != 'qemu' %}
+  <div class="c-keys" id="keys" role="group" aria-label="Toetsen">
+    <button type="button" class="btn" id="kbd">Toetsenbord</button>
+    <button type="button" class="btn primary" data-k="y">Y</button>
+    <button type="button" class="btn" data-k="n">N</button>
+    <button type="button" class="btn" data-k="&#13;">Enter</button>
+    <button type="button" class="btn" data-k="&#3;">Ctrl+C</button>
+    <button type="button" class="btn" data-k="&#9;">Tab</button>
+    <button type="button" class="btn" data-k="&#27;">Esc</button>
+    <button type="button" class="btn" data-k="&#27;[A" aria-label="Omhoog">↑</button>
+    <button type="button" class="btn" data-k="&#27;[B" aria-label="Omlaag">↓</button>
+  </div>
+  {% endif %}
 </div>
 {% include '_i18n.html' %}
 <script src="{{ url_for('static', filename='js/common.js') }}?v={{ version }}"></script>

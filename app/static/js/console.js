@@ -199,6 +199,25 @@
     try { if (rfb) rfb.disconnect(); } catch (x) { /* niets */ }
     setTimeout(start, 150);
   }
+  function closeWin() {
+    // window.close() werkt alleen voor een venster dat een script heeft geopend; op een telefoon (of na een gewone link) doet het niets.
+    try { window.close(); } catch (x) { /* niets */ }
+    setTimeout(function () {
+      if (window.history.length > 1) window.history.back(); else window.location.href = '/updates';
+    }, 250);
+  }
+  $('over-close').addEventListener('click', closeWin);
+  if ($('closewin')) $('closewin').addEventListener('click', closeWin);
+  if ($('keys')) {
+    $('keys').addEventListener('mousedown', function (ev) { ev.preventDefault(); });   // houdt de focus (en het toetsenbord) in de terminal
+    $('keys').addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('button') : null;
+      if (!b) return;
+      if (b.id === 'kbd') { if (term) term.focus(); return; }
+      var k = b.getAttribute('data-k');
+      if (k) { sendInput(k); }
+    });
+  }
   $('again').addEventListener('click', reconnect);
   $('over-again').addEventListener('click', reconnect);
   $('full').addEventListener('click', function () {

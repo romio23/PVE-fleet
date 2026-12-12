@@ -207,19 +207,26 @@
       } }).then(function () { clearInterval(timer); load(); });
   }
   function allApps() {
-    var list = appTargets(data);
-    if (!list.length) return;
+    var all = appTargets(data), list = [];
+    if (!all.length) return;
     PFA.modal({ title: 'Alle apps bijwerken', wide: true,
-      body: '<p style="margin:0 0 8px;line-height:1.55">De update-scripts van community-scripts stellen soms vragen; daarom gaan deze één voor één, elk in een eigen console. PVE Fleet voert <span class="mono">update</span> vanzelf in. Sluit je een console, dan volgt de volgende app.</p>' +
-        '<ol style="margin:0;padding-left:20px;line-height:1.7">' + list.map(function (x) { var m = mainApp(x); return '<li><span class="mono">' + x.vmid + '</span> ' + e(x.name) + ': ' + e(m.name) + ' ' + e(m.installed || '') + ' → ' + e(m.latest || '') + '</li>'; }).join('') + '</ol>',
-      confirm: 'Beginnen', kind: 'primary' }).then(function (ok) {
-      if (!ok) return;
+      body: '<p style="margin:0 0 8px;line-height:1.55">De update-scripts van community-scripts stellen soms vragen; daarom gaan deze één voor één, elk in een eigen console. PVE Fleet voert <span class="mono">update</span> vanzelf in. Sluit je een console, dan volgt de volgende app; die kun je ook overslaan. Vink uit wat je nu niet wilt bijwerken.</p>' +
+        all.map(function (x, i) {
+          var m = mainApp(x);
+          return '<label class="check" style="margin:0 0 6px"><input type="checkbox" data-app="' + i + '" checked><span><span class="mono">' + x.vmid + '</span> ' + e(x.name) + ': ' + e(m.name) + ' ' + e(m.installed || '') + ' → ' + e(m.latest || '') + '</span></label>';
+        }).join(''),
+      confirm: 'Beginnen', kind: 'primary',
+      validate: function () { return document.querySelectorAll('.modal [data-app]:checked').length ? null : 'Kies minstens één app'; },
+      submit: function () {
+        list = Array.prototype.map.call(document.querySelectorAll('.modal [data-app]:checked'), function (c) { return all[+c.getAttribute('data-app')]; });
+        return Promise.resolve();
+      } }).then(function (ok) {
+      if (!ok || !list.length) return;
       var i = 0;
       (function next() {
         if (i >= list.length) { PFA.toast('Alle apps zijn langsgeweest'); load(); return; }
         var x = list[i++], m = mainApp(x);
-        PFA.toast('App ' + i + ' van ' + list.length + ': ' + x.name);
-        PFA.guestUpdate(g(x), 'app', { app: m && m.name, installed: m && m.installed, latest: m && m.latest }, function () {
+        PFA.guestUpdate(g(x), 'app', { app: m && m.name, installed: m && m.installed, latest: m && m.latest, queueText: 'App ' + i + ' van ' + list.length, onSkip: function () { setTimeout(next, 300); } }, function () {
           PF.postJSON('/api/guest-updates/' + encodeURIComponent(x.server) + '/check').then(function () {}, function () {});
           setTimeout(next, 600);
         });

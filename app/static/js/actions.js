@@ -429,11 +429,12 @@ var PFA = (function () {
       : '<p style="margin:0 0 8px">' + (info.count ? info.count + ' pakketupdates' + (info.security ? ', waarvan ' + info.security + ' security' : '') : 'Pakketten bijwerken') + ' in ' + e(gname(g)) + '.</p>' +
         '<p style="margin:0 0 8px">Er opent een console. PVE Fleet typt <span class="mono">' + (cmd === 'apk' ? 'apk update &amp;&amp; apk upgrade' : (cmd === 'dnf' ? 'dnf upgrade' : 'apt -o Acquire::ForceIPv4=true update; apt -o Acquire::ForceIPv4=true dist-upgrade')) + '</span>; jij bevestigt.</p>';
     body += '<p class="small muted" style="margin:0">Is de app-sleutel ingesteld (pagina Apps), dan opent PVE Fleet de container via de node en hoef je niet in te loggen. Anders: zie je een inlogprompt, log dan in als root in de container.</p>';
-    return modal({ title: (app ? 'App bijwerken: ' : 'Bijwerken: ') + gname(g), body: body,
+    return modal({ title: (info.queueText ? info.queueText + ' · ' : '') + (app ? 'App bijwerken: ' : 'Bijwerken: ') + gname(g), body: body,
+      cancelLabel: info.queueText ? 'Overslaan' : undefined,
       fields: [{ name: 'snap', label: 'Eerst een snapshot maken (aanbevolen)', type: 'checkbox', value: true,
         hint: 'Gaat er iets mis, dan kun je terug. Verwijder de snapshot later via de pagina van de VM/CT.' }],
       confirm: 'Console openen', kind: 'primary' }).then(function (v) {
-      if (!v) return;
+      if (!v) { if (info.onSkip) info.onSkip(); return; }
       if (!v.snap) return PF.openUpgrade(g.server, g.node, onDone, g.vmid, cmd);
       // Venster nu al openen (anders blokkeert de browser de pop-up), en vullen zodra de snapshot klaar is.
       var win = null;

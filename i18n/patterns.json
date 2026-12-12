@@ -1223,5 +1223,10 @@
 "^Kies een back-upopslag op (.*) \\(bron\\)$",
 "",
 "Choose a backup storage on $1 (source)"
+],
+[
+"^App (\\d+) van (\\d+) · App bijwerken: (.*)$",
+"",
+"App $1 of $2 · Update app: $3"
 ]
 ]
