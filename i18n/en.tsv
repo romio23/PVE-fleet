@@ -2048,3 +2048,17 @@ Er is niets veranderd.|||Nothing was changed.
 Toetsenbord|||Keyboard
 
 Kies minstens één app|||Choose at least one app
+Menu openen|||Open menu
+Menu sluiten|||Close menu
+Wat wil je doen?|||What do you want to do?
+Snapshots laten staan en toch migreren|||Keep the snapshots and migrate anyway
+Snapshots verwijderen en dan migreren|||Delete the snapshots, then migrate
+Ik weet dat verwijderen niet ongedaan kan worden gemaakt|||I know that deleting cannot be undone
+Vink aan dat je weet dat verwijderen niet ongedaan kan worden gemaakt|||Tick the box to confirm that deleting cannot be undone
+Proxmox kan snapshots op sommige opslag (zoals local-lvm) niet naar een andere node meenemen en breekt de migratie dan af. Bij ZFS of gedeelde opslag lukt het meestal wel.|||On some storage (such as local-lvm) Proxmox cannot take snapshots along to another node and aborts the migration. With ZFS or shared storage it usually works.
+Een back-up is niet hetzelfde als een snapshot: hij bevat de toestand van het moment waarop hij is gemaakt.|||A backup is not the same as a snapshot: it holds the state at the moment it was made.
+Er is geen back-up van deze gast gevonden.|||No backup of this guest was found.
+Laatste back-up onbekend (de back-upopslag gaf geen antwoord).|||Last backup unknown (the backup storage did not respond).
+Het verwijderen duurt te lang; kijk in de takenlijst|||Deleting takes too long; check the task list
+Snapshot verwijderen mislukt|||Deleting the snapshot failed
+Status van het verwijderen onbekend|||Status of the deletion unknown

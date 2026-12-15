@@ -72,14 +72,14 @@
     });
     if (show === 'problems') rows = rows.filter(function (r) { return r.issue; });
     if (!rows.length) return '<div class="muted small" style="padding:12px 18px">' + (show === 'problems' ? 'Geen aandachtspunten. Elke VM/CT zit in een job en heeft een recente back-up.' : 'Geen VM\'s of containers.') + '</div>';
-    return '<div class="tablewrap"><table class="tbl" style="min-width:820px"><thead><tr><th>ID</th><th>Naam</th><th>Node</th><th>Laatste back-up</th><th>Aantal</th><th>Opslag</th><th>Jobs</th><th class="r"><span class="sr">Acties</span></th></tr></thead><tbody>' +
+    return '<div class="tablewrap"><table class="tbl cards bkcards" style="min-width:820px"><thead><tr><th>ID</th><th>Naam</th><th>Node</th><th>Laatste back-up</th><th>Aantal</th><th>Opslag</th><th>Jobs</th><th class="r"><span class="sr">Acties</span></th></tr></thead><tbody>' +
       rows.map(function (r) {
         var x = r.x, jobs = inJobs(g, x.vmid);
         var last = x.last ? '<span class="' + (x.age_h > OLD_H ? 'c-warn' : '') + '">' + PF.when(x.last) + '</span> <span class="small muted">(' + ago(x.age_h) + ' geleden)</span>' : '<span class="c-crit">nooit</span>';
         var jobTxt = notIn[x.vmid] ? '<span class="c-crit small">in geen enkele job</span>' : (jobs.length ? '<span class="small muted">' + jobs.map(function (j) { return human(j.schedule).replace(/<[^>]+>/g, '') + (j.enabled ? '' : ' (uit)'); }).map(e).join('; ') + '</span>' : '<span class="small muted">—</span>');
-        return '<tr><td class="mono muted">' + x.vmid + '</td><td><a href="' + PF.guestUrl(g.server, x.node, x.type, x.vmid) + '" style="font-weight:500">' + e(x.name) + '</a> <span class="typebadge">' + (x.type === 'qemu' ? 'VM' : 'CT') + '</span></td>' +
-          '<td class="mono small">' + e(x.node) + '</td><td>' + last + '</td><td class="mono">' + (x.count || 0) + '</td>' +
-          '<td class="mono small">' + e(x.storage || '—') + (x.size ? ' <span class="muted">' + PF.bytes(x.size) + '</span>' : '') + '</td><td>' + jobTxt + '</td>' +
+        return '<tr><td class="mono muted"><span class="cl">ID</span>' + x.vmid + '</td><td><a href="' + PF.guestUrl(g.server, x.node, x.type, x.vmid) + '" style="font-weight:500">' + e(x.name) + '</a> <span class="typebadge">' + (x.type === 'qemu' ? 'VM' : 'CT') + '</span></td>' +
+          '<td class="mono small"><span class="cl">Node</span>' + e(x.node) + '</td><td><span class="cl">Laatste back-up</span>' + last + '</td><td class="mono"><span class="cl">Aantal</span>' + (x.count || 0) + '</td>' +
+          '<td class="mono small"><span class="cl">Opslag</span>' + e(x.storage || '—') + (x.size ? ' <span class="muted">' + PF.bytes(x.size) + '</span>' : '') + '</td><td><span class="cl">Jobs</span>' + jobTxt + '</td>' +
           '<td><div class="rowacts"><button type="button" class="btn ghost" data-act="now" data-s="' + e(g.server) + '" data-v="' + x.vmid + '">Back-up nu</button>' +
             (x.count ? '<a class="btn ghost" href="/restore?server=' + encodeURIComponent(g.server) + '&amp;vmid=' + x.vmid + '">Zet terug…</a>' : '') + '</div></td></tr>';
       }).join('') + '</tbody></table></div>';

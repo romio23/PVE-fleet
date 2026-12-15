@@ -106,17 +106,17 @@
       var on = v.status === 'running', url = PF.guestUrl(v.server, v.node, v.type, v.vmid), mp = memPct(v);
       return '<tr class="' + (sel[k(v)] ? 'sel' : '') + '">' +
         '<td><input type="checkbox" class="cb" data-sel="' + e(k(v)) + '"' + (sel[k(v)] ? ' checked' : '') + (v.reachable ? '' : ' disabled') + ' aria-label="Selecteer ' + e(v.name) + '"></td>' +
-        '<td class="mono muted">' + v.vmid + '</td>' +
+        '<td class="mono muted"><span class="cl">ID</span>' + v.vmid + '</td>' +
         '<td><a href="' + url + '" style="font-weight:500' + (v.cached ? ';opacity:.75' : '') + '">' + e(v.name) + '</a>' + (v.tags.length ? ' <span class="small muted">' + v.tags.map(function (t) { return '#' + e(t); }).join(' ') + '</span>' : '') + '</td>' +
-        '<td><span class="typebadge">' + (v.type === 'qemu' ? 'VM' : 'CT') + '</span></td>' +
+        '<td><span class="cl">Soort</span><span class="typebadge">' + (v.type === 'qemu' ? 'VM' : 'CT') + '</span></td>' +
         '<td>' + PF.dotStatus(v.status) + PF.seenNote(v) + '</td>' +
-        '<td>' + PF.ipCell(v.ips, v.ip_src, v.web, v.status === 'running') + '</td>' +
-        '<td>' + agentCell(v) + '</td>' +
-        '<td class="mono small">' + updCell(v) + '</td>' +
-        '<td><a class="mono" href="' + PF.nodeUrl(v.server, v.node) + '">' + e(v.node) + '</a>' + (v.kind === 'cluster' ? ' <span class="small muted">' + e(v.group) + '</span>' : '') + '</td>' +
-        '<td class="mono">' + (on ? PF.pct(v.cpu) : '—') + '</td>' +
-        '<td class="mono" title="' + (v.maxmem ? PF.bytes(v.mem) + ' / ' + PF.bytes(v.maxmem, 0) : '') + '">' + (on ? PF.pct(mp) + ' <span class="small muted">van ' + PF.bytes(v.maxmem, 0) + '</span>' : '<span class="muted">— / ' + PF.bytes(v.maxmem, 0) + '</span>') + '</td>' +
-        '<td class="mono muted">' + PF.uptime(v.uptime) + '</td>' +
+        '<td><span class="cl">IP-adres</span>' + PF.ipCell(v.ips, v.ip_src, v.web, v.status === 'running') + '</td>' +
+        '<td><span class="cl">Guest agent</span>' + agentCell(v) + '</td>' +
+        '<td class="mono small"><span class="cl">Updates</span>' + updCell(v) + '</td>' +
+        '<td><span class="cl">Node</span><a class="mono" href="' + PF.nodeUrl(v.server, v.node) + '">' + e(v.node) + '</a>' + (v.kind === 'cluster' ? ' <span class="small muted">' + e(v.group) + '</span>' : '') + '</td>' +
+        '<td class="mono"><span class="cl">CPU</span>' + (on ? PF.pct(v.cpu) : '—') + '</td>' +
+        '<td class="mono" title="' + (v.maxmem ? PF.bytes(v.mem) + ' / ' + PF.bytes(v.maxmem, 0) : '') + '"><span class="cl">RAM</span>' + (on ? PF.pct(mp) + ' <span class="small muted">van ' + PF.bytes(v.maxmem, 0) + '</span>' : '<span class="muted">— / ' + PF.bytes(v.maxmem, 0) + '</span>') + '</td>' +
+        '<td class="mono muted"><span class="cl">Uptime</span>' + PF.uptime(v.uptime) + '</td>' +
         '<td><div class="rowacts">' + (v.reachable ? '<button type="button" class="btn ghost iconbtn" data-one="' + (on ? 'shutdown' : 'start') + '" data-key="' + e(k(v)) + '" aria-label="' + (on ? 'Afsluiten: ' : 'Starten: ') + e(v.name) + '" title="' + (on ? 'Afsluiten' : 'Starten') + '" style="color:' + (on ? 'var(--text2)' : 'var(--ok)') + '">' +
           '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + (on ? '<path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"></path>' : '<path d="M7 5l12 7-12 7z"></path>') + '</svg></button>' : '') +
         (v.type === 'qemu' && on && v.reachable ? '<button type="button" class="btn ghost" data-ssh="' + e(k(v)) + '" title="Toon het SSH-commando voor deze VM" aria-label="SSH: ' + e(v.name) + '">SSH</button>' : '') +

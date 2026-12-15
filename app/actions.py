@@ -145,6 +145,28 @@ def migrate_info(server, node, gtype, vmid):
             info["not_allowed"] = pre.get("not_allowed_nodes") or {}
         except PveError as e:
             info["warning"] = "Kon migratie-voorcontrole niet ophalen: {}".format(e)
+    # Snapshots blokkeren op sommige opslag (zoals local-lvm) de migratie; laat ze zien, samen met de laatste back-up
+    info["snapshots"] = None
+    try:
+        raw = col().client(server).get("/nodes/{}/{}/{}/snapshot".format(q(node), "qemu" if gtype == "qemu" else "lxc", vmid)) or []
+        info["snapshots"] = [{"name": x.get("name"), "description": str(x.get("description") or "")[:200], "snaptime": x.get("snaptime"),
+                              "fleet": str(x.get("description") or "").startswith("PVE Fleet")}
+                             for x in raw if x.get("name") and x.get("name") != "current"]
+    except PveError:
+        pass
+    info["last_backup"], info["backup_known"] = None, False
+    if info["snapshots"]:
+        try:
+            from . import backups
+            data = backups.collect(server)
+            lb = (data.get("latest") or {}).get(str(vmid))
+            if lb and lb.get("ctime"):
+                info["last_backup"] = {"ts": lb["ctime"], "age_h": round((time.time() - lb["ctime"]) / 3600, 1), "storage": lb.get("storage")}
+                info["backup_known"] = True
+            else:
+                info["backup_known"] = not (data.get("errors") or {}).get("not_backed_up") and not any(k.startswith("storage:") for k in (data.get("errors") or {}))
+        except Exception:  # noqa: BLE001 - de lijst met back-ups is bijzaak; de migratie moet gewoon kunnen
+            pass
     targets = []
     for n in sorted(peers, key=lambda x: (x["mem_pct"] or 0)):
         ok = info["allowed"] is None or n["name"] in info["allowed"]

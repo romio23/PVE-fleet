@@ -353,6 +353,54 @@ var PFA = (function () {
     }, function (err) { toast(err.message, true); });
   }
 
+  /* Wacht tot een Proxmox-taak klaar is (bijv. een snapshot verwijderen); mislukt of duurt te lang = foutmelding. */
+  function waitDone(res) {
+    return new Promise(function (resolve, reject) {
+      if (!res.upid) return resolve();
+      var tries = 0;
+      (function poll() {
+        PF.getJSON('/api/task/' + encodeURIComponent(res.server) + '/' + encodeURIComponent(res.node) + '/' + encodeURIComponent(res.upid)).then(function (r) {
+          if (r.running) { if (tries++ > 120) return reject(new Error('Het verwijderen duurt te lang; kijk in de takenlijst')); return setTimeout(poll, 1500); }
+          if (r.ok) resolve(); else reject(new Error('Snapshot verwijderen mislukt' + (r.exitstatus ? ' (' + r.exitstatus + ')' : '')));
+        }, function () { if (tries++ > 120) return reject(new Error('Status van het verwijderen onbekend')); setTimeout(poll, 2500); });
+      })();
+    });
+  }
+
+  /* Voor het migreren van één gast: staan er snapshots, dan eerst laten zien wat er staat. Resolve true = doorgaan met migreren. */
+  function snapGate(g, info) {
+    var snaps = info.snapshots || [];
+    if (!snaps.length) return Promise.resolve(true);
+    var lb = info.last_backup, backup;
+    if (lb) backup = '<span class="' + (lb.age_h > 48 ? 'c-warn' : '') + '">Laatste back-up: ' + e(PF.when(lb.ts)) + ' (' + Math.round(lb.age_h) + ' uur geleden)</span>';
+    else if (info.backup_known) backup = '<span class="c-crit">Er is geen back-up van deze gast gevonden.</span>';
+    else backup = '<span class="muted">Laatste back-up onbekend (de back-upopslag gaf geen antwoord).</span>';
+    var list = '<ul style="margin:8px 0;padding-left:18px;max-height:160px;overflow:auto">' + snaps.map(function (x) {
+      return '<li><span class="mono">' + e(x.name) + '</span>' + (x.snaptime ? ' <span class="small muted">' + e(PF.when(x.snaptime)) + '</span>' : '') +
+        (x.fleet ? ' <span class="tag">PVE Fleet</span>' : '') + (x.description && !x.fleet ? ' <span class="small muted">' + e(x.description) + '</span>' : '') + '</li>';
+    }).join('') + '</ul>';
+    return modal({ title: gname(g) + ' heeft ' + snaps.length + (snaps.length === 1 ? ' snapshot' : ' snapshots'),
+      body: '<p style="margin:0">Proxmox kan snapshots op sommige opslag (zoals local-lvm) niet naar een andere node meenemen en breekt de migratie dan af. Bij ZFS of gedeelde opslag lukt het meestal wel.</p>' + list +
+        '<p style="margin:0">' + backup + '</p>' +
+        '<p class="small muted" style="margin:8px 0 0">Een back-up is niet hetzelfde als een snapshot: hij bevat de toestand van het moment waarop hij is gemaakt.</p>',
+      fields: [{ name: 'choice', label: 'Wat wil je doen?', type: 'radio', value: 'keep', options: [
+          { value: 'keep', label: 'Snapshots laten staan en toch migreren' },
+          { value: 'delete', label: 'Snapshots verwijderen en dan migreren' }] },
+        { name: 'ack', label: 'Ik weet dat verwijderen niet ongedaan kan worden gemaakt', type: 'checkbox', value: false }],
+      confirm: 'Doorgaan', kind: 'blue',
+      validate: function (v) { return v.choice === 'delete' && !v.ack ? 'Vink aan dat je weet dat verwijderen niet ongedaan kan worden gemaakt' : null; },
+      submit: function (v) {
+        if (v.choice !== 'delete') return Promise.resolve();
+        var p = Promise.resolve();
+        snaps.forEach(function (x) {
+          p = p.then(function () {
+            return PF.postJSON('/api/action', base(g, 'delsnapshot', { snapname: x.name })).then(function (res) { track(res); return waitDone(res); });
+          });
+        });
+        return p;
+      } }).then(function (v) { return !!v; });
+  }
+
   function migrate(list, opts) {
     if (!list.length) return Promise.resolve();
     var g0 = list[0];
@@ -363,6 +411,8 @@ var PFA = (function () {
       if (!targets.length) {
         return modal({ title: 'Migreren niet mogelijk', body: 'Er is geen andere node in dit cluster online.', confirm: null, cancelLabel: 'Sluiten' });
       }
+      return (one ? snapGate(g0, info) : Promise.resolve(true)).then(function (go) {
+      if (!go) return;
       var firstOk = targets.filter(function (t) { return t.allowed; })[0];
       var fields = [{ name: 'target', label: 'Doel-node', type: 'radio', value: firstOk ? firstOk.name : '',
         options: targets.map(function (t, i) {
@@ -386,6 +436,7 @@ var PFA = (function () {
         var after = one && opts && opts.followTo ? { type: 'goto', from: location.pathname, to: PF.guestUrl(g0.server, v.target, g0.type, g0.vmid) } : null;
         if (one) return run(base(g0, 'migrate', { target: v.target, online: v.online !== false, with_local_disks: !!v.with_local_disks }), after);
         return runMany(list.map(function (g) { return base(g, 'migrate', { target: v.target, online: v.online !== false, with_local_disks: v.with_local_disks !== false }); }));
+      });
       });
     }, function (err) { toast(err.message, true); });
   }

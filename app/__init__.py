@@ -11,7 +11,7 @@ from .collector import Collector
 from .details import NotFound, guest_detail, node_detail
 from .settings import SettingsStore
 
-__version__ = "1.5.5"
+__version__ = "1.5.6"
 
 
 def create_app(start_collector=True):
@@ -23,6 +23,16 @@ def create_app(start_collector=True):
     store = SettingsStore(data_dir)
 
     app = Flask(__name__)
+    # Achter een reverse proxy (Traefik achter Cloudflare) is het verbindingsadres dat van de proxy.
+    # PVEF_PROXY_HOPS = aantal proxies dat X-Forwarded-For toevoegt (Cloudflare + Traefik = 2). 0 = geen proxy.
+    # Zet dit alleen aan als de app uitsluitend via de proxy bereikbaar is, anders kan een client het IP vervalsen.
+    try:
+        hops = int(os.environ.get("PVEF_PROXY_HOPS", "0") or 0)
+    except ValueError:   # een typefout in de instelling mag de app niet laten crashen; dan geen proxy
+        hops = 0
+    if hops > 0:
+        from werkzeug.middleware.proxy_fix import ProxyFix
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=hops, x_proto=1)
     app.config.update(
         SECRET_KEY=store.secret_key,
         PVEF_DATA=data_dir,

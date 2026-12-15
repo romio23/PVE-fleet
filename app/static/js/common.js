@@ -225,6 +225,26 @@ var PF = (function () {
     tick(); setInterval(tick, 30000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navAuto); else setTimeout(navAuto, 0);
+  /* Telefoon (max 700 px): het hoofdmenu zit achter een hamburgerknop in de bovenbalk. Op een grotere schermbreedte doet dit niets. */
+  function navToggle() {
+    var nav = document.querySelector('.sidenav'), bar = document.querySelector('.topbar');
+    if (!nav || !bar || document.getElementById('navtoggle')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'navtoggle'; b.className = 'btn ghost navtoggle';
+    b.setAttribute('aria-controls', 'mainnav'); b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-label', 'Menu openen');
+    b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>';
+    nav.id = 'mainnav';
+    document.body.classList.add('hasnav');
+    function set(open) {
+      document.body.classList.toggle('navopen', open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      b.setAttribute('aria-label', open ? 'Menu sluiten' : 'Menu openen');
+    }
+    b.addEventListener('click', function () { set(!document.body.classList.contains('navopen')); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && document.body.classList.contains('navopen')) { set(false); b.focus(); } });
+    bar.appendChild(b);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', navToggle); else setTimeout(navToggle, 0);
   /* Melding bovenaan als er een nieuwere versie van PVE Fleet zelf is (alleen beheerders; per versie weg te klikken). */
   function selfUpdateBanner() {
     if (!document.querySelector('.usermenu') || document.getElementById('selfupd')) return;

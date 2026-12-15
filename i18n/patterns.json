@@ -1228,5 +1228,25 @@
 "^App (\\d+) van (\\d+) · App bijwerken: (.*)$",
 "",
 "App $1 of $2 · Update app: $3"
+],
+[
+"^((?:VM|CT) \\d+ .+) heeft (\\d+) snapshot$",
+"",
+"$1 has $2 snapshot"
+],
+[
+"^((?:VM|CT) \\d+ .+) heeft (\\d+) snapshots$",
+"",
+"$1 has $2 snapshots"
+],
+[
+"^Laatste back-up: (.+) \\((\\d+) uur geleden\\)$",
+"",
+"Last backup: $1 ($2 hours ago)"
+],
+[
+"^((?:VM|CT) \\d+ .+) migreren$",
+"",
+"Migrate $1"
 ]
 ]
