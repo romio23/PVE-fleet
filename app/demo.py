@@ -89,6 +89,7 @@ STATE = {
     "mini_up_at": None,
     "upgraded": set(),    # nodes waarop de demo-upgrade is gedaan
     "upgraded_cts": {},   # node -> set(vmid) na een demo-upgrade in de container
+    "docker_updated": set(),   # vmid's waarvan de Docker-images in de demo zijn bijgewerkt
     "kernel": {},         # node -> draaiende kernel (na herstart)
     "jobs": {
         "cluster-home": [
@@ -270,7 +271,14 @@ DEMO_DOCKER_LATEST = {
 
 
 def _dock_lines(vmid):
-    return ["dock {}|{}".format(i, d or "") for i, d in DEMO_DOCKER.get(vmid, [])]
+    out = []
+    for i, d in DEMO_DOCKER.get(vmid, []):
+        if d and vmid in STATE.get("docker_updated", ()):      # na een demo-update draait de nieuwste image
+            from . import dockercheck
+            ref = dockercheck.parse_ref(i)
+            d = DEMO_DOCKER_LATEST.get("{}/{}:{}".format(*ref)) or d if ref else d
+        out.append("dock {}|{}".format(i, d or ""))
+    return out
 
 
 DEMO_SLUG = {130: "gitea", 141: "paperless-ngx", 201: "vaultwarden"}

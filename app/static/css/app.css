@@ -359,3 +359,30 @@ p a:not(.btn), .small a:not(.btn), .muted a:not(.btn) { text-decoration: underli
 .selfupd .btn { padding: 4px 10px; margin-left: auto; }
 .selfupd a { color: var(--amber, #E8A13A); }
 .ipaddr { white-space: nowrap; }
+
+/* installatie-check (setupcheck.js) */
+.sc-sum { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 2px; }
+.sc-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--text2); }
+.sc-pill b { font-family: var(--mono); font-size: 15px; color: var(--text); }
+.sc-pill.ok { border-color: var(--ok); } .sc-pill.warn { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn-text); } .sc-pill.crit { border-color: var(--crit-line); background: var(--crit-bg); color: var(--crit-text); }
+.sc-card { overflow: hidden; margin-bottom: 14px; }
+.sc-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 18px; border-top: 1px solid var(--line2); }
+.sc-card .card-head + .sc-row { border-top: 0; }
+.sc-row.lvl-warn { background: var(--warn-bg); } .sc-row.lvl-crit { background: var(--crit-bg); }
+.sc-ico { flex: none; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; border: 1.5px solid var(--muted); color: var(--muted); }
+.lvl-ok .sc-ico { border-color: var(--ok); color: var(--ok); } .lvl-warn .sc-ico { border-color: var(--warn); color: var(--warn); }
+.lvl-crit .sc-ico { border-color: var(--crit); color: var(--crit); } .lvl-info .sc-ico { border-color: var(--info); color: var(--info); }
+.sc-main { flex: 1 1 0; min-width: 0; }
+.sc-t { font-weight: 500; }
+.sc-d { font-size: 13px; color: var(--text2); margin-top: 2px; line-height: 1.5; }
+.lvl-warn .sc-d { color: var(--warn-text); } .lvl-crit .sc-d { color: var(--crit-text); }
+.sc-more { margin-top: 10px; }
+.sc-more[hidden] { display: none; }
+.sc-act { flex: none; }
+@media (max-width: 700px) {
+  .sc-row { flex-wrap: wrap; padding: 12px 14px; }
+  .sc-act { flex: 1 1 100%; }
+  .sc-act .btn, .sc-more .btn { width: 100%; min-height: 44px; justify-content: center; }
+  .sc-more .btn { margin-top: 8px; }
+}
+.sc-fp { overflow-wrap: anywhere; }

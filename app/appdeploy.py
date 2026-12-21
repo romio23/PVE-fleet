@@ -25,15 +25,17 @@ import zipfile
 import requests
 from flask import Blueprint, abort, current_app, g, jsonify, render_template, request
 
+from .dockerscript import DOCKERUP_SH
 from .pve import PveError, q
 
 log = logging.getLogger(__name__)
 bp = Blueprint("appdeploy", __name__)
 
 KEY_TAG = "pve-fleet-deploy"
-SCRIPT_VERSION = 5      # deploy.sh: 2 = 'upgrade' (alle containers bijwerken), 3 = 'nodeupgrade' (automatische rolling update),
+SCRIPT_VERSION = 6      # deploy.sh: 2 = 'upgrade' (alle containers bijwerken), 3 = 'nodeupgrade' (automatische rolling update),
                         # 4 = 'ctshell' (console in een container zonder inloggen, voor updates),
-                        # 5 = apt altijd via IPv4 en een duidelijke melding als de pakketbronnen niet te bereiken zijn
+                        # 5 = apt altijd via IPv4 en een duidelijke melding als de pakketbronnen niet te bereiken zijn,
+                        # 6 = 'dockerup' (Docker Compose-projecten in een container bijwerken)
 
 
 def script_version(out):
@@ -126,7 +128,7 @@ okdir() { [[ "$1" =~ ^/(opt|srv|var/www|home)(/[A-Za-z0-9._-]+)+$ && "$1" != *..
 okrel() { [ "$1" = "-" ] || { [[ "$1" =~ ^[A-Za-z0-9._/-]+$ && "$1" != *..* && "$1" != /* ]] || fail "ongeldig pad: $1"; }; }
 case "${A[0]:-}" in
   ping)
-    echo "PVEFLEET-DEPLOY 5 $(hostname)" ;;
+    echo "PVEFLEET-DEPLOY 6 $(hostname)" ;;
   ctshell)
     # interactieve root-shell in een container via de node (pct enter): geen inlogprompt nodig
     okid "${A[1]:-}"
@@ -155,6 +157,20 @@ case "${A[0]:-}" in
       echo "PVEFLEET-OK"
     ' 2>&1
     exit $? ;;
+  dockerup)
+    # Docker Compose-projecten in een container bijwerken (pull, up -d, terugdraaien als iets niet start)
+    okid "${A[1]:-}"
+    [ "$(pct status "${A[1]}" | awk '{print $2}')" = running ] || fail "container ${A[1]} draait niet"
+    helper=$(mktemp /tmp/pvefleet-docker.XXXXXX)
+    trap 'rm -f "$helper"' EXIT
+    cat > "$helper" <<'EOS'
+__DOCKERUP_SH__
+EOS
+    pct push "${A[1]}" "$helper" /tmp/pvefleet-dockerup.sh || fail "script in container zetten mislukt"
+    pct exec "${A[1]}" -- sh /tmp/pvefleet-dockerup.sh 2>&1
+    rc=$?
+    pct exec "${A[1]}" -- rm -f /tmp/pvefleet-dockerup.sh >/dev/null 2>&1
+    exit $rc ;;
   nodeupgrade)
     # deze node zelf bijwerken (automatische rolling update); eigen configuratiebestanden blijven staan
     export DEBIAN_FRONTEND=noninteractive APT_LISTCHANGES_FRONTEND=none
@@ -206,7 +222,7 @@ EOS
   *)
     fail "onbekende opdracht" ;;
 esac
-'''.replace("__INSTALL_SH__", INSTALL_SH.rstrip("\n"))
+'''.replace("__INSTALL_SH__", INSTALL_SH.rstrip("\n")).replace("__DOCKERUP_SH__", DOCKERUP_SH.rstrip("\n"))
 
 
 def setup_command(pubkey):
@@ -619,15 +635,15 @@ def _jlog(store, job, msg):
             job["log"] = job["log"][:20] + ["…"] + job["log"][-370:]
 
 
-def _cleanup_snapshots(c, node, vmid, job_log):
+def _cleanup_snapshots(c, node, vmid, job_log, kind="lxc"):
     try:
-        snaps = c.get("/nodes/{}/lxc/{}/snapshot".format(q(node), int(vmid))) or []
+        snaps = c.get("/nodes/{}/{}/{}/snapshot".format(q(node), kind, int(vmid))) or []
     except PveError:
         return
     ours = sorted([s for s in snaps if str(s.get("name", "")).startswith(SNAP_PREFIX)], key=lambda s: s.get("snaptime") or 0)
     for s in ours[:-KEEP_SNAPSHOTS]:
         try:
-            _wait_task(c, node, c.delete("/nodes/{}/lxc/{}/snapshot/{}".format(q(node), int(vmid), q(s["name"]))))
+            _wait_task(c, node, c.delete("/nodes/{}/{}/{}/snapshot/{}".format(q(node), kind, int(vmid), q(s["name"]))))
             job_log("Oude snapshot opgeruimd: {}".format(s["name"]))
         except PveError as e:
             job_log("Let op: oude snapshot {} opruimen lukte niet: {}".format(s["name"], e))

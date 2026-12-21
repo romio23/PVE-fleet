@@ -2062,3 +2062,73 @@ Laatste back-up onbekend (de back-upopslag gaf geen antwoord).|||Last backup unk
 Het verwijderen duurt te lang; kijk in de takenlijst|||Deleting takes too long; check the task list
 Snapshot verwijderen mislukt|||Deleting the snapshot failed
 Status van het verwijderen onbekend|||Status of the deletion unknown
+Installatie-check|||Setup check
+Wat er klaar staat en wat nog ontbreekt, per server en per node. Bij elk punt dat niet klopt staat de stap om het op te lossen.|||What is ready and what is still missing, per server and per node. Each item that is not right comes with the step to fix it.
+Opnieuw controleren|||Check again
+De controle verbindt met elke node via SSH en sluit die meteen weer; er wordt niets uitgevoerd of aangepast. Een onbekende hostsleutel wordt nooit vanzelf vertrouwd.|||The check connects to each node over SSH and closes the connection straight away; nothing is run or changed. An unknown host key is never trusted automatically.
+Toon commando|||Show command
+Uitleg|||Explanation
+Controle mislukt|||Check failed
+in orde|||OK
+nog te doen|||to do
+let op|||attention
+ter info|||for information
+Plak dit in de shell van een Proxmox-node (Node › Shell).|||Paste this in the shell of a Proxmox node (Node › Shell).
+Plak dit in de shell van deze node (Node › Shell).|||Paste this in the shell of this node (Node › Shell).
+Vingerafdruk uit PVE Fleet:|||Fingerprint from PVE Fleet:
+Vergelijk die teken voor teken met de uitvoer van dit commando, op de node zelf:|||Compare it character by character with the output of this command, on the node itself:
+Klik op Opnieuw controleren om de vingerafdruk op te halen.|||Click Check again to fetch the fingerprint.
+De node is offline; niet gecontroleerd.|||The node is offline; not checked.
+SSH-hostsleutel vertrouwd|||SSH host key trusted
+Nog geen servers. Voeg er een toe bij|||No servers yet. Add one under
+Verbinding met Proxmox|||Connection to Proxmox
+Rechten voor acties|||Permissions for actions
+Rechten om te bekijken|||Permissions to view
+Recht voor de console en shell|||Permission for the console and shell
+Optionele rechten|||Optional permissions
+Kon de rechten niet lezen.|||Could not read the permissions.
+Deze server is niet bekend of nog niet gelezen.|||This server is unknown or has not been read yet.
+Niet bereikbaar.|||Not reachable.
+Controleer het IP-adres, poort 8006 en of de server aan staat. Zie Servers & verbinding.|||Check the IP address, port 8006 and whether the server is on. See Servers & connection.
+Starten, stoppen, snapshots, back-up nu, migreren|||Start, stop, snapshots, back up now, migrate
+VM.Console en Sys.Console|||VM.Console and Sys.Console
+Updates lezen, back-upjobs, terugzetten en updates in VM's|||Reading updates, backup jobs, restoring and updates in VMs
+SSH voor updates in containers en apps|||SSH for updates in containers and apps
+Hostsleutel vertrouwd en de sleutel van PVE Fleet wordt geaccepteerd|||Host key trusted and the PVE Fleet key is accepted
+Nog niet vertrouwd. Vergelijk de vingerafdruk met die van de node, en vertrouw hem alleen als ze gelijk zijn.|||Not trusted yet. Compare the fingerprint with the one on the node, and trust it only if they match.
+De hostsleutel is veranderd sinds hij werd vertrouwd. Is de node opnieuw geïnstalleerd? Zo niet, laat dit dan eerst onderzoeken.|||The host key has changed since it was trusted. Was the node reinstalled? If not, have this looked into first.
+Sleutel van PVE Fleet op de node|||PVE Fleet key on the node
+De node weigert de sleutel van PVE Fleet. Hij staat er nog niet.|||The node refuses the PVE Fleet key. It is not there yet.
+Snapshots in containers|||Snapshots in containers
+Geen opslag voor container-schijven gevonden op deze node.|||No storage for container disks found on this node.
+Zet bij het bijwerken van containers de optie 'Eerst een snapshot maken' uit en maak vóór een update een back-up naar een andere plek. Dit is een inschatting op grond van het type opslag.|||When updating containers, turn off the option 'Make a snapshot first' and make a backup to another location before an update. This is an estimate based on the storage type.
+Containers op de tweede soort opslag kunnen geen snapshot krijgen. Zet de snapshot-optie bij die containers uit.|||Containers on the second kind of storage cannot get a snapshot. Turn off the snapshot option for those containers.
+Er is geen opslag voor back-ups ingesteld.|||No storage for backups has been set up.
+Voeg in Proxmox onder Datacenter › Storage een opslag met inhoud 'VZDump backup file' toe.|||In Proxmox, under Datacenter › Storage, add a storage with content 'VZDump backup file'.
+Back-upopslag buiten de server|||Backup storage outside the server
+Zet een tweede back-upopslag op een andere machine, bijvoorbeeld NFS of Proxmox Backup Server.|||Set up a second backup storage on another machine, for example NFS or Proxmox Backup Server.
+Verberg commando|||Hide command
+Verberg uitleg|||Hide explanation
+Docker bijwerken|||Update Docker
+Docker wordt bijgewerkt · bekijken|||Docker is being updated · view
+Alle Docker-images bijwerken|||Update all Docker images
+Docker-images bijwerken (docker compose pull en up -d)|||Update Docker images (docker compose pull and up -d)
+PVE Fleet werkt per VM of container de Docker Compose-projecten bij:|||PVE Fleet updates the Docker Compose projects in each VM or container:
+, en alleen als er echt iets nieuws is|||, and only if there really is something new
+. Start een project daarna niet goed op, dan draait PVE Fleet de vorige images terug.|||. If a project does not start properly afterwards, PVE Fleet puts the previous images back.
+Alleen projecten die met|||Only projects started with
+zijn gestart. Containers uit|||are updated. Containers from
+worden overgeslagen en gemeld.|||are skipped and reported.
+De gegevens van de app worden niet teruggedraaid.|||The app's data is not rolled back.
+Een nieuwe versie kan zijn database al hebben aangepast voordat hij faalt. Heb je een back-up van wat belangrijk is?|||A new version may already have changed its database before it fails. Do you have a backup of what matters?
+Een tag zoals|||A tag such as
+kan flinke sprongen maken. Oude images blijven op schijf staan.|||can make big jumps. Old images stay on disk.
+VM's gaan via de guest agent: het token heeft het recht VM.GuestAgent.Unrestricted (Proxmox 9) of VM.Monitor (Proxmox 8) nodig. De uitvoer van een VM verschijnt pas als het klaar is.|||VMs go through the guest agent: the token needs the permission VM.GuestAgent.Unrestricted (Proxmox 9) or VM.Monitor (Proxmox 8). The output of a VM only appears when it is finished.
+Per VM of container eerst een snapshot maken (aanbevolen)|||Take a snapshot of each VM or container first (recommended)
+Op opslag zonder snapshots (gewoon LVM of een map) lukt dit niet; die gast wordt dan niet bijgewerkt. Zet de snapshot dan uit en maak eerst een back-up.|||On storage without snapshots (plain LVM or a directory) this fails; that guest is then not updated. Then switch the snapshot off and make a backup first.
+PVE Fleet kijkt nu opnieuw welke Docker-updates er nog zijn.|||PVE Fleet now checks again which Docker updates are left.
+Alleen lezen: PVE Fleet vraagt bij Docker Hub, GitHub (ghcr.io), Quay of Google (gcr.io) of de tag een nieuwere image heeft dan die in de VM of container draait. Eigen registers en vastgepinde images worden overgeslagen. Bijwerken kan vanaf de pagina Updates (Docker bijwerken); daarvoor is de app-sleutel van de pagina Apps nodig.|||Read-only: PVE Fleet asks Docker Hub, GitHub (ghcr.io), Quay or Google (gcr.io) whether the tag has a newer image than the one running in the VM or container. Own registries and pinned images are skipped. You can update from the Updates page (Update Docker); that needs the app key from the Apps page.
+VM's controleert PVE Fleet alleen als je dat per server aanzet (Instellingen). Pakketten bijwerken in een VM doe je zelf, via SSH of de console. Docker-images in een VM of container controleert PVE Fleet alleen als je dat aanzet (Instellingen).|||PVE Fleet only checks VMs if you switch that on per server (Settings). You update packages in a VM yourself, through SSH or the console. PVE Fleet only checks Docker images in a VM or container if you switch that on (Settings).
+; overgeslagen:|||; skipped:
+niets nieuws|||nothing new
+niets bijgewerkt|||nothing updated

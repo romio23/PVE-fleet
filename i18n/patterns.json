@@ -1248,5 +1248,80 @@
 "^((?:VM|CT) \\d+ .+) migreren$",
 "",
 "Migrate $1"
+],
+[
+"^Bereikbaar, cluster \\((\\d+)/(\\d+) nodes online\\)$",
+"",
+"Reachable, cluster ($1/$2 nodes online)"
+],
+[
+"^Bereikbaar, losse node \\((\\d+)/(\\d+) nodes online\\)$",
+"",
+"Reachable, standalone node ($1/$2 nodes online)"
+],
+[
+"^Ontbreekt: (.+)$",
+"",
+"Missing: $1"
+],
+[
+"^Opslag: (.+)$",
+"",
+"Storage: $1"
+],
+[
+"^Zonder deze rechten werkt alles, behalve: (.+)$",
+"",
+"Without these permissions everything works, except: $1"
+],
+[
+"^Deze opslag kan voor containers waarschijnlijk geen snapshots maken: (.+)\\.$",
+"",
+"This storage probably cannot make snapshots for containers: $1."
+],
+[
+"^Werkt op (.+), maar waarschijnlijk niet op (.+)\\.$",
+"",
+"Works on $1, but probably not on $2."
+],
+[
+"^Alle back-ups staan op deze server zelf \\((.+)\\)\\. Valt de server of de schijf uit, dan zijn ook de back-ups weg\\.$",
+"",
+"All backups are on this server itself ($1). If the server or its disk fails, the backups are gone too."
+],
+[
+"^Geen SSH-verbinding naar (.+) \\((.+)\\)\\.$",
+"",
+"No SSH connection to $1 ($2)."
+],
+[
+"^Controleer of SSH op de node bereikbaar is vanaf PVE Fleet \\(poort (\\d+)\\)\\.$",
+"",
+"Check that SSH on the node is reachable from PVE Fleet (port $1)."
+],
+[
+"^Verwijder bij een bewuste herinstallatie de regel voor (.+) uit data/ssh/known_hosts en vertrouw de nieuwe sleutel\\.$",
+"",
+"After a deliberate reinstall, remove the line for $1 from data/ssh/known_hosts and trust the new key."
+],
+[
+"^Alle Docker-images bijwerken \\((\\d+)\\)$",
+"",
+"Update all Docker images ($1)"
+],
+[
+"^Klaar: (\\d+) gelukt\\.$",
+"",
+"Done: $1 succeeded."
+],
+[
+"^Klaar: (\\d+) gelukt, (\\d+) mislukt\\.$",
+"",
+"Done: $1 succeeded, $2 failed."
+],
+[
+"^bijgewerkt: (.+)$",
+"",
+"updated: $1"
 ]
 ]

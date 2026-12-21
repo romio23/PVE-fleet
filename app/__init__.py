@@ -5,13 +5,13 @@ from datetime import timedelta
 
 from flask import Flask, abort, g, jsonify, render_template
 
-from . import actions, appdeploy, auth, autorolling, backups, bulkupdate, certs, console, guestupdates, migrate, notify, history, restore, security, selfupdate, servers_api, sshtrust, transfer, updates
+from . import actions, appdeploy, auth, autorolling, backups, bulkupdate, certs, console, dockerupdate, guestupdates, migrate, notify, history, restore, security, selfupdate, servers_api, setupcheck, sshtrust, transfer, updates
 from . import config as config_mod
 from .collector import Collector
 from .details import NotFound, guest_detail, node_detail
 from .settings import SettingsStore
 
-__version__ = "1.5.6"
+__version__ = "1.5.9"
 
 
 def create_app(start_collector=True):
@@ -57,12 +57,14 @@ def create_app(start_collector=True):
     app.register_blueprint(migrate.bp)
     app.register_blueprint(history.bp)
     app.register_blueprint(sshtrust.bp)
+    app.register_blueprint(setupcheck.bp)
     app.register_blueprint(selfupdate.bp)
     app.register_blueprint(transfer.bp)
     guestupdates.init_app(app)
     certs.init_app(app)
     appdeploy.init_app(app)
     bulkupdate.init_app(app)
+    dockerupdate.init_app(app)
     autorolling.init_app(app)
     notify.init_app(app)
     app.extensions["notify"].main_cfg = collector.cfg     # voor de melding bij een nieuwe PVE Fleet-versie
@@ -97,6 +99,12 @@ def create_app(start_collector=True):
     def servers_page():
         return render_template("servers.html", page="servers", servers=cfg["servers"],
                                config_path=config_mod.config_path())
+
+    @app.get("/setup-check")
+    def setupcheck_page():
+        if g.get("scope") != "admin":
+            abort(403)
+        return render_template("setupcheck.html", page="setupcheck")
 
     @app.get("/nodes")
     def nodes_page():

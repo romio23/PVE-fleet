@@ -6,14 +6,17 @@
 #   sh update.sh --check          -> only look: what is installed and what is the latest version on GitHub
 #   sh update.sh v0.8.0           -> a specific release or tag from GitHub (also a branch, for example main)
 #   sh update.sh path/to.zip      -> a zip from your own disk (or an extracted folder)
+#   sh update.sh --force ...      -> also install a version that is OLDER than the installed one (a downgrade; refused by default)
 #   REPO=owner/name sh update.sh   -> another GitHub repository (default romio23/PVE-fleet)
 #   GITHUB_TOKEN=... sh update.sh     -> for a private repository
 set -e
 cd "$(dirname "$0")"
 REPO="${REPO:-romio23/PVE-fleet}"
-CHECK=0; ARG=""
-for a in "$@"; do case "$a" in --check|-c) CHECK=1 ;; *) ARG="$a" ;; esac; done
+CHECK=0; FORCE=0; ARG=""
+for a in "$@"; do case "$a" in --check|-c) CHECK=1 ;; --force|-f) FORCE=1 ;; *) ARG="$a" ;; esac; done
 
+# newer A B -> prints 1 when version A is higher than B (1.5.10 > 1.5.9), otherwise 0
+newer() { awk -v a="$1" -v b="$2" 'BEGIN{n=split(a,x,".");m=split(b,y,".");k=(n>m)?n:m;for(i=1;i<=k;i++){if((x[i]+0)>(y[i]+0)){print 1;exit}if((x[i]+0)<(y[i]+0)){print 0;exit}}print 0}'; }
 ver() { sed -n 's/^__version__ *= *"\([^"]*\)".*/\1/p' "$1/app/__init__.py" 2>/dev/null | head -n 1; }
 fetch() {  # fetch URL FILE
   if command -v curl >/dev/null 2>&1; then
@@ -47,7 +50,13 @@ if [ -z "$ARG" ] || { [ ! -e "$ARG" ] && ! echo "$ARG" | grep -q '\.zip$'; }; th
   else
     echo "Chosen on GitHub ($REPO): $REF"
   fi
-  [ "$CHECK" = 1 ] && { echo "(checked only; nothing was changed)"; exit 0; }
+  if [ "$CHECK" = 1 ]; then
+    LV=$(echo "$REF" | sed 's/^[vV]//')
+    if [ -n "$NOW" ] && [ "$(newer "$NOW" "$LV")" = 1 ]; then echo "Note: the installed version ($NOW) is NEWER than the one on GitHub ($LV)."
+    elif [ -n "$NOW" ] && [ "$NOW" != "$LV" ]; then echo "A newer version is available: $LV (installed: $NOW)."
+    else echo "You are up to date."; fi
+    echo "(checked only; nothing was changed)"; exit 0
+  fi
   echo "Fetching…"
   fetch "https://api.github.com/repos/$REPO/zipball/$REF" "$TMP/in.zip" || { echo "Fetching failed. Does $REF exist in $REPO (and is the repository public, or provide GITHUB_TOKEN)?"; exit 1; }
   SRC="$TMP/in.zip"
@@ -66,6 +75,12 @@ NEW="$TMP/new"
 [ -f "$NEW/run.py" ] && [ -f "$NEW/app/__init__.py" ] || { echo "This does not look like PVE Fleet (run.py or app/ is missing)."; exit 1; }
 NEWV=$(ver "$NEW")
 echo "New version: ${NEWV:-unknown}"
+if [ -n "$NOW" ] && [ -n "$NEWV" ] && [ "$(newer "$NOW" "$NEWV")" = 1 ] && [ "$FORCE" != 1 ]; then
+  echo "Stopped: the installed version ($NOW) is NEWER than the one you are about to install ($NEWV). That would be a downgrade."
+  echo "Nothing was changed. If you really want this, run it again with --force (for example: sh update.sh --force $ARG)."
+  exit 1
+fi
+if [ -n "$NOW" ] && [ -n "$NEWV" ] && [ "$(newer "$NOW" "$NEWV")" = 1 ]; then echo "Downgrading from $NOW to $NEWV (--force)."; fi
 if [ -n "$NOW" ] && [ "$NOW" = "$NEWV" ]; then echo "The same version is already installed; updating anyway (handy for a repair)."; fi
 
 # backup of your data, the last three are kept

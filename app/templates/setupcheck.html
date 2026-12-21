@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Installatie-check · PVE Fleet{% endblock %}
+{% block crumbs %}<a href="/">Overzicht</a><span>/</span><span class="here">Installatie-check</span>{% endblock %}
+{% block body %}
+<div class="layout">
+  {% include "_sidenav.html" %}
+  <main class="content" id="app">
+    <div class="pagehead">
+      <div><h1>Installatie-check</h1>
+        <p class="muted" style="margin:6px 0 0">Wat er klaar staat en wat nog ontbreekt, per server en per node. Bij elk punt dat niet klopt staat de stap om het op te lossen.</p></div>
+      <div class="rowacts">
+        <label class="sr" for="sc-server">Server</label>
+        <select class="input" id="sc-server" style="min-width:200px"></select>
+        <button type="button" class="btn" id="sc-reload">Opnieuw controleren</button>
+      </div>
+    </div>
+    <div class="sc-sum" id="sc-sum" aria-live="polite"></div>
+    <div id="sc-body"><p class="muted">Laden…</p></div>
+    <p class="small muted">De controle verbindt met elke node via SSH en sluit die meteen weer; er wordt niets uitgevoerd of aangepast. Een onbekende hostsleutel wordt nooit vanzelf vertrouwd.</p>
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/setupcheck.js') }}?v={{ version }}"></script>
+{% endblock %}
