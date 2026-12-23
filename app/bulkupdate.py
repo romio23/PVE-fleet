@@ -89,7 +89,7 @@ def run(app, job):
                         _, pong = appdeploy.ssh_run(store, host, "ping", port=port, user=user, timeout=30)
                         v = appdeploy.script_version(pong)
                         checked[host] = None if v >= 2 else (   # 'upgrade' bestaat sinds versie 2
-                            "het script op node {} is te oud (versie {}). Plak het installatiecommando van de pagina Apps (Instellen) "
+                            "het script op node {} is te oud (versie {}). Plak het commando 'APPS & DOCKER' van de pagina Apps (Instellen) "
                             "opnieuw op een node; dat is een ander commando dan dat van de controle op updates.".format(node, v or "?"))
                     except PveError as e:
                         checked[host] = str(e)
@@ -125,7 +125,7 @@ def run(app, job):
                 rc, out = appdeploy.ssh_run(store, host, "upgrade {}".format(int(it["vmid"])), on_line=on_line,
                                             port=port, user=user, timeout=3600)
                 if "onbekende opdracht" in out:
-                    raise PveError("het script op de node is te oud. Plak het installatiecommando van de pagina Apps (Instellen) opnieuw op een node.")
+                    raise PveError("het script op de node is te oud. Plak het commando 'APPS & DOCKER' van de pagina Apps (Instellen) opnieuw op een node.")
                 ok = rc == 0 and "PVEFLEET-OK" in out
                 reboot = flags["reboot"]
                 if not ok:

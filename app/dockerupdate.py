@@ -23,7 +23,7 @@ bp = Blueprint("dockerupdate", __name__)
 
 _lock = threading.Lock()
 JOB = {"job": None}
-MIN_SCRIPT = 6            # deploy.sh heeft 'dockerup' sinds versie 6
+MIN_SCRIPT = 9            # 9: terugdraaien klopt, controle vooraf en duidelijke foutmeldingen
 VM_TIMEOUT = 1800
 POLL = 2.0
 MARK = re.compile(r"^PVEFLEET-DOCKER (\S+) (ok|current|skip|fail|rollback|warn) ?(.*)$")
@@ -171,7 +171,7 @@ def run(app, job):
                         _, pong = appdeploy.ssh_run(store, host, "ping", port=port, user=user, timeout=30)
                         v = appdeploy.script_version(pong)
                         checked[host] = None if v >= MIN_SCRIPT else (
-                            "het script op node {} is te oud (versie {}). Plak het installatiecommando van de pagina Apps (Instellen) "
+                            "het script op node {} is te oud (versie {}). Plak het commando 'APPS & DOCKER' van de pagina Apps (Instellen) "
                             "opnieuw op een node; dat is een ander commando dan dat van de controle op updates.".format(node, v or "?"))
                     except PveError as e:
                         checked[host] = str(e)
@@ -198,7 +198,7 @@ def run(app, job):
                         _jl(job, "│ " + _clean(t.replace("PVEFLEET-FAIL ", "")))
                 rc, text = appdeploy.ssh_run(store, host, "dockerup {}".format(int(it["vmid"])), on_line=on_line, port=port, user=user, timeout=3600)
                 if "onbekende opdracht" in text:
-                    raise PveError("het script op de node is te oud. Plak het installatiecommando van de pagina Apps (Instellen) opnieuw op een node.")
+                    raise PveError("het script op de node is te oud. Plak het commando 'APPS & DOCKER' van de pagina Apps (Instellen) opnieuw op een node.")
             else:
                 _jl(job, "Docker bijwerken in de VM via de guest agent (de uitvoer komt pas als het klaar is)…")
                 _, text = _agent_run(c, node, it["vmid"], DOCKERUP_SH)

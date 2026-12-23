@@ -7,6 +7,7 @@ def t(n, ok):
     global bad
     print(("OK  " if ok else "FOUT"), n, flush=True); bad += 0 if ok else 1
 os.environ["PVEF_DATA"] = tempfile.mkdtemp(); os.environ["DEMO"] = "1"
+from app.pve import PveError
 from app import create_app, setupcheck, sshtrust
 
 app = create_app(start_collector=False); app.testing = True
@@ -32,7 +33,7 @@ def node(name, server="cluster-home"):
     r = cl.post("/api/setupcheck/node", json={"server": server, "node": name}, headers=H)
     return r, r.get_json()
 r, d = node("pve-01")
-t("node rows: ssh, snap, backup", r.status_code == 200 and [x["id"] for x in d["rows"]] == ["ssh", "snap", "backup"])
+t("node rows: ssh, deploy, snap, backup", r.status_code == 200 and [x["id"] for x in d["rows"]] == ["ssh", "deploy", "snap", "backup"])
 r, d = node("pve-02")
 ssh = d["rows"][0]
 t("missing key: warn, with a command to paste", ssh["level"] == "warn" and ssh["action"]["kind"] == "command" and "authorized_keys" in ssh["action"]["text"])
@@ -59,6 +60,23 @@ r = with_probe({"state": "hostkey_changed"})
 t("changed host key: critical, never offers to trust", r["level"] == "crit" and r["action"]["kind"] == "info")
 r = with_probe({"state": "key_missing"}); t("key refused: command", r["level"] == "warn" and r["action"]["kind"] == "command")
 r = with_probe({"state": "unreachable", "error": "timed out"}); t("unreachable: warn with the reason", r["level"] == "warn" and "timed out" in r["detail"])
+
+# the APPS & DOCKER script version (the real SSH call is replaced)
+from app import appdeploy
+def deploy(out):
+    orig = appdeploy.ssh_run
+    def fake(*a, **k):
+        if isinstance(out, Exception): raise out
+        return 0, out
+    appdeploy.ssh_run = fake; col.cfg["demo"] = False
+    try:
+        with app.app_context():
+            return setupcheck.deploy_row(app, col, "cluster-home", "pve-01")
+    finally:
+        appdeploy.ssh_run = orig; col.cfg["demo"] = True
+r = deploy("PVEFLEET-DEPLOY {} pve-01".format(appdeploy.SCRIPT_VERSION)); t("deploy script current: ok", r["level"] == "ok" and "action" not in r)
+r = deploy("PVEFLEET-DEPLOY 6 pve-01"); t("deploy script old: warn with the APPS & DOCKER command", r["level"] == "warn" and "6" in r["detail"] and "APPS & DOCKER" in r["action"]["text"])
+r = deploy(PveError("weigert")); t("deploy script not set up: info, not a warning", r["level"] == "info")
 
 # an unexpected error in the probe never breaks the page
 orig = setupcheck.probe_ssh

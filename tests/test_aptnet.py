@@ -17,7 +17,7 @@ t("deploy.sh: every apt-get in upgrade and nodeupgrade is forced to IPv4",
   sh.count("Acquire::ForceIPv4=true") == 4 and all("Acquire::ForceIPv4=true" in ln for ln in sh.splitlines()
       if ("apt-get " in ln and ("update -q" in ln or "dist-upgrade" in ln) and not ln.strip().startswith(("echo", "[")))))
 t("check.sh (containers) refreshes its package list over IPv4", "apt-get -o Acquire::ForceIPv4=true update" in guestupdates.CHECK_SH)
-t("script version bumped so nodes get the new script", appdeploy.SCRIPT_VERSION == 6 and "PVEFLEET-DEPLOY 6" in sh)
+t("script version bumped so nodes get the new script", appdeploy.SCRIPT_VERSION == 9 and "PVEFLEET-DEPLOY 9" in sh)
 
 def run_nodeupgrade(fake_apt):
     d = tempfile.mkdtemp(); bin_ = os.path.join(d, "bin"); os.makedirs(bin_)

@@ -268,7 +268,7 @@ def _upgrade_node(app, run, server, node):
             _log(app, run, node, "│ " + t.replace("PVEFLEET-FAIL ", ""))
     rc, out = appdeploy.ssh_run(store, host, "nodeupgrade", on_line=on_line, port=port, user=user, timeout=TIMING["upgrade"])
     if "onbekende opdracht" in out:
-        raise PveError("het script op node {} is te oud. Plak het installatiecommando van de pagina Apps (Instellen) opnieuw op een node.".format(node))
+        raise PveError("het script op node {} is te oud. Plak het commando 'APPS & DOCKER' van de pagina Apps (Instellen) opnieuw op een node.".format(node))
     if rc != 0 or "PVEFLEET-OK" not in out:
         reason = out.split("PVEFLEET-FAIL", 1)[1].strip().splitlines()[0] if "PVEFLEET-FAIL" in out else "foutcode {}".format(rc)
         raise PveError(reason)

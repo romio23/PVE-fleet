@@ -10,6 +10,7 @@
 #   REPO=owner/name sh update.sh   -> another GitHub repository (default romio23/PVE-fleet)
 #   GITHUB_TOKEN=... sh update.sh     -> for a private repository
 set -e
+FROM=$(pwd)      # a relative path to a zip is meant from where you are, not from the PVE Fleet folder
 cd "$(dirname "$0")"
 REPO="${REPO:-romio23/PVE-fleet}"
 CHECK=0; FORCE=0; ARG=""
@@ -38,6 +39,10 @@ latest_tag() {  # latest release, otherwise latest tag
   return 1
 }
 
+if [ -n "$ARG" ] && [ ! -e "$ARG" ]; then
+  case "$ARG" in /*) ;; *) [ -e "$FROM/$ARG" ] && ARG="$FROM/$ARG" ;; esac
+fi
+case "$ARG" in *.zip) [ -e "$ARG" ] || { echo "File not found: $ARG (looked in $FROM and in $(pwd)). Give the full path, for example: sh update.sh /volume1/docker/$(basename "$ARG")"; exit 1; } ;; esac
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 NOW=$(ver .)
 echo "Current version: ${NOW:-unknown}"

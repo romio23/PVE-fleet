@@ -157,14 +157,14 @@
         '<li>Plak dit commando. Het zet het deploy-script in <span class="mono">/etc/pve/pvefleet/</span> (gedeeld in het cluster) en voegt een tweede sleutel van PVE Fleet toe, beperkt tot dat script.</li></ol>' +
         '<pre class="log" style="max-height:200px;user-select:all" id="ap-cmd">' + e(r.command) + '</pre>' +
         '<button type="button" class="btn ghost" id="ap-copy" style="margin:6px 0 10px">Kopiëren</button>' +
-        '<p class="small muted" style="margin:0 0 6px;line-height:1.5">Het eindigt met <span class="mono">PVE Fleet apps: klaar op &lt;node&gt;</span>. Klik daarna op <strong>Inschakelen en testen</strong>.</p>' +
+        '<p class="small muted" style="margin:0 0 6px;line-height:1.5">Het eindigt met <span class="mono">PVE Fleet APPS &amp; DOCKER: klaar op &lt;node&gt;</span>. Klik daarna op <strong>Inschakelen en testen</strong>.</p>' +
         '<p class="small muted" style="margin:0 0 6px;line-height:1.5"><strong>Wat mag deze sleutel?</strong> Alleen het deploy-script starten: bestanden zetten in een map onder <span class="mono">/opt</span>, <span class="mono">/srv</span>, <span class="mono">/var/www</span> of <span class="mono">/home</span> van een container, en daar de app herstarten. Geen shell op de node.</p>' +
         '<div id="ap-res"></div>' +
         (data && data.enabled ? '<details style="margin-top:8px"><summary class="small" style="cursor:pointer">Uitzetten en sleutel verwijderen</summary><p class="small muted" style="margin:6px 0">Klik op <strong>Uitzetten</strong> en plak dit op een node:</p><pre class="log" style="user-select:all">' + e(r.remove) + '</pre></details>' : '');
       var extra = data && data.enabled ? [{ label: 'Uitzetten', onClick: function () {
         PF.postJSON('/api/apps/enable', { enabled: false }).then(function () { PFA.toast('Uitgezet'); load(); });
       } }] : [];
-      PFA.modal({ title: 'Apps · eenmalig instellen', wide: true, body: body, extra: extra, confirm: 'Inschakelen en testen', kind: 'primary',
+      PFA.modal({ title: 'Commando APPS & DOCKER · eenmalig instellen', wide: true, body: body, extra: extra, confirm: 'Inschakelen en testen', kind: 'primary',
         onRender: function (el) { var b = el.querySelector('#ap-copy'); b.addEventListener('click', function () { copyText(r.command, b); }); },
         submit: function () {
           return PF.postJSON('/api/apps/enable', {}).then(function (res) {

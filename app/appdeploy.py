@@ -32,10 +32,12 @@ log = logging.getLogger(__name__)
 bp = Blueprint("appdeploy", __name__)
 
 KEY_TAG = "pve-fleet-deploy"
-SCRIPT_VERSION = 6      # deploy.sh: 2 = 'upgrade' (alle containers bijwerken), 3 = 'nodeupgrade' (automatische rolling update),
+SCRIPT_VERSION = 9      # deploy.sh: 2 = 'upgrade' (alle containers bijwerken), 3 = 'nodeupgrade' (automatische rolling update),
                         # 4 = 'ctshell' (console in een container zonder inloggen, voor updates),
                         # 5 = apt altijd via IPv4 en een duidelijke melding als de pakketbronnen niet te bereiken zijn,
-                        # 6 = 'dockerup' (Docker Compose-projecten in een container bijwerken)
+                        # 6 = 'dockerup' (Docker Compose-projecten in een container bijwerken),
+                        # 7 = Docker: geen pull van zelf gebouwde images die door meer services gebruikt worden, 8 = Docker: Kasm overslaan, reden bij onleesbaar compose-bestand,
+                        # 9 = Docker: terugdraaien naar wat echt draaide, vooraf controleren (status, schijfruimte), foutregel en logregels
 
 
 def script_version(out):
@@ -128,7 +130,7 @@ okdir() { [[ "$1" =~ ^/(opt|srv|var/www|home)(/[A-Za-z0-9._-]+)+$ && "$1" != *..
 okrel() { [ "$1" = "-" ] || { [[ "$1" =~ ^[A-Za-z0-9._/-]+$ && "$1" != *..* && "$1" != /* ]] || fail "ongeldig pad: $1"; }; }
 case "${A[0]:-}" in
   ping)
-    echo "PVEFLEET-DEPLOY 6 $(hostname)" ;;
+    echo "PVEFLEET-DEPLOY 9 $(hostname)" ;;
   ctshell)
     # interactieve root-shell in een container via de node (pct enter): geen inlogprompt nodig
     okid "${A[1]:-}"
@@ -228,14 +230,15 @@ esac
 def setup_command(pubkey):
     # 'pty': nodig voor 'ctshell' (interactieve console); verder blijft alles dicht door 'restrict'
     line = 'command="bash {}",restrict,pty {}'.format(SCRIPT_PATH, pubkey)
-    return ("mkdir -p /etc/pve/pvefleet && cat > {path} <<'PVEFLEETDEPLOY'\n{script}PVEFLEETDEPLOY\n"
+    return ("# PVE Fleet: commando APPS & DOCKER (apps plaatsen, containers en Docker bijwerken)\n"
+            "mkdir -p /etc/pve/pvefleet && cat > {path} <<'PVEFLEETDEPLOY'\n{script}PVEFLEETDEPLOY\n"
             "KEY='{line}'\n"
             "mkdir -p /root/.ssh && touch /root/.ssh/authorized_keys\n"
             "for f in /etc/pve/priv/authorized_keys /root/.ssh/authorized_keys; do\n"
             "  [ -e \"$f\" ] || continue\n"
             "  T=$(mktemp); grep -v '{tag}' \"$f\" > \"$T\"; echo \"$KEY\" >> \"$T\"; cat \"$T\" > \"$f\"; rm -f \"$T\"\n"
             "done\n"
-            "echo \"PVE Fleet apps: klaar op $(hostname)\"\n").format(path=SCRIPT_PATH, script=DEPLOY_SH, line=line, tag=KEY_TAG)
+            "echo \"PVE Fleet APPS & DOCKER: klaar op $(hostname)\"\n").format(path=SCRIPT_PATH, script=DEPLOY_SH, line=line, tag=KEY_TAG)
 
 
 def remove_command():

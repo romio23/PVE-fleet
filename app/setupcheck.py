@@ -199,8 +199,39 @@ def storage_rows(col, server, node):
     return rows
 
 
+def deploy_row(app, col, server, node):
+    """Versie van het script van 'APPS & DOCKER' (pagina Apps) op deze node; een ander script dan dat van de updatecontrole."""
+    from . import appdeploy
+    title = "Script APPS & DOCKER"
+    grp = col.group(server) or {}
+    n = next((x for x in grp.get("nodes", []) if x["name"] == node), None)
+    if not n or n.get("status") != "online":
+        return _row("deploy", "info", title, "De node is offline; niet gecontroleerd.")
+    if col.cfg.get("demo"):
+        return _row("deploy", "ok", title, "Versie {} (actueel)".format(appdeploy.SCRIPT_VERSION))
+    store = app.extensions["appdeploy"]
+
+    def paste(level, detail):
+        _, pub = appdeploy.ensure_key(store)
+        return _row("deploy", level, title, detail, _command(appdeploy.setup_command(pub), where="shell"))
+    try:
+        port, user = appdeploy._ssh_opts(app, server)
+        _, out = appdeploy.ssh_run(store, n.get("ip") or col.client(server).active_host, "ping", port=port, user=user,
+                                   timeout=SSH_PROBE_TIMEOUT)
+        ver = appdeploy.script_version(out)
+    except Exception as e:  # noqa: BLE001  een controle mag nooit de pagina breken
+        return paste("info", "Niet ingesteld of niet bereikbaar ({}). Alleen nodig voor de pagina Apps en Docker bijwerken.".format(str(e)[:120]))
+    if ver >= appdeploy.SCRIPT_VERSION:
+        return _row("deploy", "ok", title, "Versie {} (actueel)".format(ver))
+    return paste("warn", "Verouderd (versie {}, nodig is {}). Plak het commando opnieuw op een node van dit cluster.".format(ver or "?", appdeploy.SCRIPT_VERSION))
+
+
 def node_rows(col, store, server, node):
-    return [ssh_row(col, store, server, node)] + storage_rows(col, server, node)
+    ssh = ssh_row(col, store, server, node)
+    rows = [ssh]
+    if ssh["level"] == "ok" or (ssh.get("action") or {}).get("kind") == "command":     # anders is de node (nog) niet vertrouwd
+        rows.append(deploy_row(current_app._get_current_object(), col, server, node))
+    return rows + storage_rows(col, server, node)
 
 
 def summary(rows):

@@ -245,14 +245,14 @@
 "$1 $2 is not on $3 yet after the move"
 ],
 [
-"het script op node (\\S+) is te oud \\(versie (\\S+)\\)\\. Plak het installatiecommando van de pagina Apps \\(Instellen\\) opnieuw op een node en druk daar op 'Inschakelen en testen'\\.",
+"het script op node (\\S+) is te oud \\(versie (\\S+)\\)\\. Plak het commando 'APPS & DOCKER' van de pagina Apps \\(Instellen\\) opnieuw op een node en druk daar op 'Inschakelen en testen'\\.",
 "",
-"the script on node $1 is too old (version $2). Paste the installation command from the Apps page (Set up) again on a node and press 'Enable and test' there."
+"the script on node $1 is too old (version $2). Paste the 'APPS & DOCKER' command from the Apps page (Set up) again on a node and press 'Enable and test' there."
 ],
 [
-"het script op node (\\S+) is te oud\\. Plak het installatiecommando van de pagina Apps \\(Instellen\\) opnieuw op een node\\.",
+"het script op node (\\S+) is te oud\\. Plak het commando 'APPS & DOCKER' van de pagina Apps \\(Instellen\\) opnieuw op een node\\.",
 "",
-"the script on node $1 is too old. Paste the installation command from the Apps page (Set up) again on a node."
+"the script on node $1 is too old. Paste the 'APPS & DOCKER' command from the Apps page (Set up) again on a node."
 ],
 [
 "^Offline: (.+)\\. Eerst alle nodes online\\.$",
@@ -275,14 +275,14 @@
 "$1 moved"
 ],
 [
-"^mislukt: het script op node (\\S+) is te oud \\(versie (\\S+)\\)\\. Plak het installatiecommando van de pagina Apps \\(Instellen\\) opnieuw op een node; dat is een ander commando dan dat van de controle op updates\\.$",
+"^mislukt: het script op node (\\S+) is te oud \\(versie (\\S+)\\)\\. Plak het commando 'APPS & DOCKER' van de pagina Apps \\(Instellen\\) opnieuw op een node; dat is een ander commando dan dat van de controle op updates\\.$",
 "",
-"failed: the script on node $1 is too old (version $2). Paste the installation command from the Apps page (Set up) again on a node; this is a different command from the one for the update check."
+"failed: the script on node $1 is too old (version $2). Paste the 'APPS & DOCKER' command from the Apps page (Set up) again on a node; this is a different command from the one for the update check."
 ],
 [
-"^het script op node (\\S+) is te oud \\(versie (\\S+)\\)\\. Plak het installatiecommando van de pagina Apps \\(Instellen\\) opnieuw op een node; dat is een ander commando dan dat van de controle op updates\\.$",
+"^het script op node (\\S+) is te oud \\(versie (\\S+)\\)\\. Plak het commando 'APPS & DOCKER' van de pagina Apps \\(Instellen\\) opnieuw op een node; dat is een ander commando dan dat van de controle op updates\\.$",
 "",
-"the script on node $1 is too old (version $2). Paste the installation command from the Apps page (Set up) again on a node; this is a different command from the one for the update check."
+"the script on node $1 is too old (version $2). Paste the 'APPS & DOCKER' command from the Apps page (Set up) again on a node; this is a different command from the one for the update check."
 ],
 [
 "^het script op deze node is verouderd \\(versie (\\d+)\\)\\. Plak het commando hierboven opnieuw op een node\\.$",
@@ -290,9 +290,9 @@
 "the script on this node is outdated (version $1). Paste the command above again on a node."
 ],
 [
-"^mislukt: het script op de node is te oud\\. Plak het installatiecommando van de pagina Apps \\(Instellen\\) opnieuw op een node\\.$",
+"^mislukt: het script op de node is te oud\\. Plak het commando 'APPS & DOCKER' van de pagina Apps \\(Instellen\\) opnieuw op een node\\.$",
 "",
-"failed: the script on the node is too old. Paste the installation command from the Apps page (Set up) again on a node."
+"failed: the script on the node is too old. Paste the 'APPS & DOCKER' command from the Apps page (Set up) again on a node."
 ],
 [
 "^Alle containers bijwerken \\((\\d+)\\)$",
@@ -1323,5 +1323,60 @@
 "^bijgewerkt: (.+)$",
 "",
 "updated: $1"
+],
+[
+"^Versie (\\d+) \\(actueel\\)$",
+"",
+"Version $1 (current)"
+],
+[
+"^Verouderd \\(versie (\\S+), nodig is (\\d+)\\)\\. Plak het commando opnieuw op een node van dit cluster\\.$",
+"",
+"Outdated (version $1, $2 is needed). Paste the command again on a node of this cluster."
+],
+[
+"^Niet ingesteld of niet bereikbaar \\((.+)\\)\\. Alleen nodig voor de pagina Apps en Docker bijwerken\\.$",
+"",
+"Not set up or not reachable ($1). Only needed for the Apps page and Update Docker."
+],
+[
+"^(.*?)(\\S+) \\((.+?)\\) draaide al niet goed voor het bijwerken; niet bijgewerkt \\(niets is veranderd\\)$",
+"",
+"$1$2 ($3) was already failing before the update; not updated (nothing changed)"
+],
+[
+"^(.*?)te weinig vrije schijfruimte: (\\d+) MB vrij, minimaal 1024 MB nodig \\(niets is veranderd\\)$",
+"",
+"$1not enough free disk space: $2 MB free, at least 1024 MB needed (nothing changed)"
+],
+[
+"^(.*?)de nieuwe images ophalen mislukte \\(niets is veranderd\\) \\(weinig schijfruimte: (\\d+) MB vrij, huidige images (\\d+) MB\\): (.+)$",
+"",
+"$1pulling the new images failed (nothing changed) (low disk space: $2 MB free, current images $3 MB): $4"
+],
+[
+"^(.*?)de nieuwe images ophalen mislukte \\(niets is veranderd\\): (.+)$",
+"",
+"$1pulling the new images failed (nothing changed): $2"
+],
+[
+"^(.*?)terugdraaien is NIET gelukt voor (.+?); zet de snapshot terug \\((.+) startte niet\\)$",
+"",
+"$1rollback did NOT work for $2; restore the snapshot ($3 did not start)"
+],
+[
+"^(.*?)terugdraaien heeft niet geholpen: (.+) start nog steeds niet; zet de snapshot terug$",
+"",
+"$1rollback did not help: $2 still does not start; restore the snapshot"
+],
+[
+"^(.*?); teruggedraaid, maar nog niet 'healthy': controleer of de app werkt\\. De gegevens zijn niet teruggedraaid\\.$",
+"",
+"$1; rolled back, but not 'healthy' yet: check that the app works. The data was not rolled back."
+],
+[
+"^(.*?); de vorige images draaien weer en alles is gestart\\. De gegevens van de app zijn niet teruggedraaid \\(een nieuwe versie kan de database al hebben aangepast\\)\\.$",
+"",
+"$1; the previous images are running again and everything has started. The app's data was not rolled back (a new version may already have changed the database)."
 ]
 ]

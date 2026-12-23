@@ -165,14 +165,15 @@ def ensure_key(store):
 
 def setup_command(pubkey):
     line = 'command="bash {}",restrict {}'.format(SCRIPT_PATH, pubkey)
-    return ("mkdir -p /etc/pve/pvefleet && cat > {path} <<'PVEFLEET'\n{script}PVEFLEET\n"
+    return ("# PVE Fleet: commando UPDATECONTROLE (alleen tellen; dit is NIET het commando voor Apps & Docker)\n"
+            "mkdir -p /etc/pve/pvefleet && cat > {path} <<'PVEFLEET'\n{script}PVEFLEET\n"
             "KEY='{line}'\n"
             "mkdir -p /root/.ssh && touch /root/.ssh/authorized_keys\n"
             "for f in /etc/pve/priv/authorized_keys /root/.ssh/authorized_keys; do\n"
             "  [ -e \"$f\" ] || continue\n"
             "  T=$(mktemp); grep -v '{tag}' \"$f\" > \"$T\"; echo \"$KEY\" >> \"$T\"; cat \"$T\" > \"$f\"; rm -f \"$T\"\n"
             "done\n"
-            "echo \"PVE Fleet: klaar op $(hostname)\"\n").format(path=SCRIPT_PATH, script=CHECK_SH, line=line, tag=KEY_TAG)
+            "echo \"PVE Fleet UPDATECONTROLE: klaar op $(hostname)\"\n").format(path=SCRIPT_PATH, script=CHECK_SH, line=line, tag=KEY_TAG)
 
 
 def remove_command():

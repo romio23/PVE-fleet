@@ -309,12 +309,12 @@
         '<li>Plak dit commando. Het zet het controlescript in <span class="mono">/etc/pve/pvefleet/</span> (gedeeld in het cluster) en voegt de sleutel van PVE Fleet toe, beperkt tot dat script.</li></ol>' +
         '<pre class="log" style="max-height:200px;user-select:all" id="ct-cmd">' + e(r.command) + '</pre>' +
         '<button type="button" class="btn ghost" data-ctcopy="ct-cmd" style="margin:6px 0 10px">Kopiëren</button>' +
-        '<p class="small muted" style="margin:0 0 6px">Klik daarna op <strong>Inschakelen en testen</strong>. PVE Fleet maakt verbinding met elke node. Weigert een node de sleutel, plak het commando dan ook in de shell van die node.</p>' +
+        '<p class="small muted" style="margin:0 0 6px">Het eindigt met <span class="mono">PVE Fleet UPDATECONTROLE: klaar op &lt;node&gt;</span>. Voor <strong>Docker bijwerken</strong> is een ander commando nodig: dat van de pagina Apps. Klik daarna op <strong>Inschakelen en testen</strong>. PVE Fleet maakt verbinding met elke node. Weigert een node de sleutel, plak het commando dan ook in de shell van die node.</p>' +
         (s.enabled ? '<details style="margin-top:8px"><summary class="small" style="cursor:pointer">Uitzetten en sleutel verwijderen</summary><p class="small muted" style="margin:6px 0">Klik op <strong>Uitzetten</strong> en plak dit op elke node:</p><pre class="log" style="user-select:all">' + e(r.remove) + '</pre></details>' : '');
       var extra = s.enabled ? [{ label: 'Uitzetten', onClick: function () {
         PF.postJSON('/api/guest-updates/' + encodeURIComponent(server) + '/settings', { enabled: false }).then(function () { PFA.toast('Uitgezet'); load(); });
       } }] : [];
-      return PFA.modal({ title: 'Updates in containers · ' + s.group, wide: true, body: body,
+      return PFA.modal({ title: 'Commando UPDATECONTROLE · ' + s.group, wide: true, body: body,
         fields: [{ name: 'port', label: 'SSH-poort van de nodes', value: '22', mono: true },
           { name: 'vms', type: 'checkbox', label: 'Ook Linux-VM\'s controleren (via de QEMU guest agent)', value: !!s.vms,
             hint: 'Alleen lezen: in de VM draait hetzelfde controlescript, dat niets installeert (het ververst hooguit de pakketlijsten). Vereist de guest agent in de VM en het recht VM.GuestAgent.Unrestricted (Proxmox 9) of VM.Monitor (Proxmox 8) voor het token; zie Instellingen › Rechten.' },

@@ -2132,3 +2132,10 @@ VM's controleert PVE Fleet alleen als je dat per server aanzet (Instellingen). P
 ; overgeslagen:|||; skipped:
 niets nieuws|||nothing new
 niets bijgewerkt|||nothing updated
+Script APPS & DOCKER|||APPS & DOCKER script
+Commando APPS & DOCKER · eenmalig instellen|||APPS & DOCKER command · one-time setup
+Commando UPDATECONTROLE ·|||UPDATE CHECK command ·
+PVE Fleet APPS & DOCKER: klaar op|||PVE Fleet APPS & DOCKER: ready on
+. Voor|||. For
+is een ander commando nodig: dat van de pagina Apps. Klik daarna op|||a different command is needed: the one on the Apps page. Then click
+Kasm heeft een eigen upgradescript (upgrade.sh van Kasm); niet via Docker bijwerken|||Kasm has its own upgrade script (Kasm's upgrade.sh); do not update it through Docker
